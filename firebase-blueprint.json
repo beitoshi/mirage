@@ -1,0 +1,80 @@
+{
+  "entities": {
+    "LoopSlot": {
+      "title": "Saved Music Loop Slot",
+      "description": "A user-owned 4-bar or 8-bar cutecore piano loop persisted in one of four slots.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the loop owner (immutable).",
+          "maxLength": 128
+        },
+        "slotIndex": {
+          "type": "integer",
+          "description": "Slot index from 0 to 3.",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "title": {
+          "type": "string",
+          "description": "Human-readable loop label.",
+          "maxLength": 60
+        },
+        "bpm": {
+          "type": "integer",
+          "description": "Tempo in beats per minute (85-185).",
+          "minimum": 85,
+          "maximum": 185
+        },
+        "keyRoot": {
+          "type": "integer",
+          "description": "Major scale root pitch class (0-11).",
+          "minimum": 0,
+          "maximum": 11
+        },
+        "drumMode": {
+          "type": "string",
+          "description": "Procedural drum groove preset (off, skip, glitch, hyper).",
+          "maxLength": 16
+        },
+        "prog": {
+          "type": "array",
+          "description": "Four or eight chord identifiers (IVmaj7, V9, iii7, vi9, Iadd9, ii9, III7, ivm7, I7, sIVm7b5) for bars 1-8.",
+          "maxItems": 8
+        },
+        "params": {
+          "type": "object",
+          "description": "Piano and layer mix parameters (chop, sparkle, air, dyn, bell, bass in 0..1)."
+        },
+        "notesJson": {
+          "type": "string",
+          "description": "JSON-encoded array of 32nd-note MIDI events with velocities and micro-timing.",
+          "maxLength": 60000
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Server timestamp of the last save."
+        }
+      },
+      "required": [
+        "ownerId",
+        "slotIndex",
+        "title",
+        "bpm",
+        "keyRoot",
+        "drumMode",
+        "prog",
+        "params",
+        "notesJson",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/loops/{loopId}": {
+      "schema": "LoopSlot",
+      "description": "Per-user saved MIRAGE cutecore piano loops keyed by {uid}_slot_{slotIndex}."
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "mirage-cutecore-studio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bun build src/cloud.js --outdir public --target browser --minify",
+    "start": "node server.js"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "firebase": "^11.6.0"
+  }
+}
