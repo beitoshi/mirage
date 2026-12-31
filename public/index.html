@@ -1467,11 +1467,12 @@
 
     /* Export / Tempo / Session Modal Sheets */
     .reel-mini-preview {
-      width: 82px;
-      height: 146px;
-      border-radius: 8px;
+      width: 112px;
+      height: 199px;
+      border-radius: 12px;
       border: 1px solid var(--orb-line-strong);
       background: var(--orb-oled);
+      box-shadow: 0 6px 18px rgba(24, 18, 56, 0.22);
       flex-shrink: 0;
       display: block;
     }
@@ -1932,22 +1933,24 @@
         </div>
 
         <div id="studioPaneReel" class="flex flex-col gap-2.5">
-          <div class="flex items-start gap-2.5">
-            <canvas id="reelPreviewCanvas" width="180" height="320" class="reel-mini-preview" aria-label="Live 9:16 Reel Preview"></canvas>
-            <div class="flex-1 flex flex-col gap-1.5 min-w-0">
-              <div class="flex items-center gap-1 flex-wrap" id="reelStyleBtns">
-                <button data-reelstyle="snow" class="btn-tech active py-0.5 px-2 text-[10px]">Snow</button>
-                <button data-reelstyle="orb" class="btn-tech py-0.5 px-2 text-[10px]">Orb</button>
-                <button data-reelstyle="photo" class="btn-tech py-0.5 px-2 text-[10px]">Photo</button>
+          <div class="flex items-stretch gap-3">
+            <canvas id="reelPreviewCanvas" width="360" height="640" class="reel-mini-preview" aria-label="Live 9:16 Reel Preview"></canvas>
+            <div class="flex-1 flex flex-col justify-between gap-2 min-w-0">
+              <div class="flex flex-col gap-1.5">
+                <div class="grid grid-cols-3 gap-1" id="reelStyleBtns">
+                  <button data-reelstyle="prism" class="btn-tech active py-1 px-1 text-[10px]">Prism</button>
+                  <button data-reelstyle="falling" class="btn-tech py-1 px-1 text-[10px]">Falling</button>
+                  <button data-reelstyle="photo" class="btn-tech py-1 px-1 text-[10px]">Photo</button>
+                </div>
+                <input id="reelPhotoInput" type="file" accept="image/*" class="hidden-view" />
+                <div class="grid grid-cols-3 gap-1" id="reelArcBtns">
+                  <button data-arc="8" class="btn-tech active py-1 px-1 text-[10px] mono">8 BAR</button>
+                  <button data-arc="16" class="btn-tech py-1 px-1 text-[10px] mono">16 BAR</button>
+                  <button data-arc="drop" class="btn-tech py-1 px-1 text-[10px] mono">DROP</button>
+                </div>
+                <input id="reelTitleInput" type="text" maxlength="24" placeholder="Track title (e.g. MIRAGE SNOW)" class="reel-input" aria-label="Reel Track Title" />
+                <input id="reelHandleInput" type="text" maxlength="20" placeholder="@yourhandle" class="reel-input mono" aria-label="Reel Creator Handle" />
               </div>
-              <input id="reelPhotoInput" type="file" accept="image/*" class="hidden-view" />
-              <div class="flex items-center gap-1 flex-wrap" id="reelArcBtns">
-                <button data-arc="8" class="btn-tech active py-0.5 px-1.5 text-[10px] mono">8 BAR</button>
-                <button data-arc="16" class="btn-tech py-0.5 px-1.5 text-[10px] mono">16 BAR</button>
-                <button data-arc="drop" class="btn-tech py-0.5 px-1.5 text-[10px] mono">AUTO DROP</button>
-              </div>
-              <input id="reelTitleInput" type="text" maxlength="24" placeholder="Track title (e.g. TOKYO SNOW)" class="reel-input" aria-label="Reel Track Title" />
-              <input id="reelHandleInput" type="text" maxlength="20" placeholder="@yourhandle" class="reel-input mono" aria-label="Reel Creator Handle" />
               <button id="btnExportReel" class="btn-tech active py-2 w-full text-[11px]">
                 <span id="reelRecDot" class="rec-dot"></span><span id="reelBtnText">Record 9:16 Reel</span>
               </button>
@@ -5809,16 +5812,18 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
       dropTimer: null,
       dropSavedState: null,
       specTrail: [],
-      style: 'snow',
+      style: 'prism',
       arc: '8',
       title: '',
       handle: loadSavedReelHandle(),
       photoImg: null,
-      snowflakes: makeSnowflakes(56),
+      snowflakes: makeSnowflakes(44),
       lastBlob: null,
       lastUrl: '',
       lastFilename: '',
-      lastMime: ''
+      lastMime: '',
+      _lastTickVal: -1,
+      _lastTickAt: 0
     };
 
     function pickReelMimeType() {
@@ -5873,270 +5878,1034 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
       }
     }
 
-    function getReelHeroCaption(defaultTag) {
-      const customTitle = (reelState.title || '').trim();
-      const handle = (reelState.handle || '').trim();
-      const base = customTitle ? customTitle.toUpperCase() : `${defaultTag} // ${NOTE_NAMES[state.keyRoot]} MAJ`;
-      return handle ? `${base}  ·  ${handle}` : base;
+    function getReelTrackTitle() {
+      const custom = (reelState.title || '').trim();
+      if (custom) return custom;
+      const sel = $('packSelect');
+      if (sel && sel.options && sel.selectedIndex >= 0) {
+        return (sel.options[sel.selectedIndex].textContent || 'Mirage Snow').replace(/^\d+\s+/, '').trim();
+      }
+      return 'Mirage Snow';
     }
 
-    function drawSnowStreetArt(ctx, x, y, w, h, dtSec, nowMs, avgEnergy, isNight, chordLabel) {
-      ctx.save();
+    function reelRoundRect(ctx, x, y, w, h, r) {
+      const rr = Math.max(0, Math.min(r, w / 2, h / 2));
       ctx.beginPath();
-      ctx.rect(x, y, w, h);
-      ctx.clip();
-
-      // Atmospheric dusk Tokyo sky gradient
-      const skyGrad = ctx.createLinearGradient(x, y, x, y + h);
-      if (isNight) {
-        skyGrad.addColorStop(0, '#0E1729');
-        skyGrad.addColorStop(0.42, '#1E3352');
-        skyGrad.addColorStop(0.68, '#3B567D');
-        skyGrad.addColorStop(1, '#1A2434');
+      if (typeof ctx.roundRect === 'function') {
+        ctx.roundRect(x, y, w, h, rr);
       } else {
-        skyGrad.addColorStop(0, '#233B5D');
-        skyGrad.addColorStop(0.38, '#4E719A');
-        skyGrad.addColorStop(0.66, '#9BB7D4');
-        skyGrad.addColorStop(1, '#314257');
+        ctx.moveTo(x + rr, y);
+        ctx.lineTo(x + w - rr, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+        ctx.lineTo(x + w, y + h - rr);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+        ctx.lineTo(x + rr, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+        ctx.lineTo(x, y + rr);
+        ctx.quadraticCurveTo(x, y, x + rr, y);
+        ctx.closePath();
       }
-      ctx.fillStyle = skyGrad;
-      ctx.fillRect(x, y, w, h);
+    }
 
-      // Soft horizon dusk glow reacting subtly to audio energy
-      const vanishX = x + w * 0.52;
-      const vanishY = y + h * 0.61;
-      const glowR = w * (0.48 + avgEnergy * 0.14);
-      const glow = ctx.createRadialGradient(vanishX, vanishY - 12, 8, vanishX, vanishY, glowR);
-      glow.addColorStop(0, isNight ? 'rgba(130, 178, 232, 0.34)' : 'rgba(232, 243, 255, 0.55)');
-      glow.addColorStop(0.55, 'rgba(116, 158, 208, 0.14)');
-      glow.addColorStop(1, 'rgba(30, 50, 82, 0)');
-      ctx.fillStyle = glow;
-      ctx.fillRect(x, y, w, h);
+    function drawPrismStar(ctx, cx, cy, rOuter, rInner) {
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI) / 4 - Math.PI / 2;
+        const r = i % 2 === 0 ? rOuter : rInner;
+        const px = cx + Math.cos(a) * r;
+        const py = cy + Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+    }
 
-      // Distant city silhouette skyline
-      const bldgs = [
-        [0.0, 0.16, 0.24], [0.14, 0.12, 0.36], [0.24, 0.11, 0.28], [0.34, 0.10, 0.20],
-        [0.57, 0.12, 0.22], [0.68, 0.13, 0.33], [0.79, 0.11, 0.27], [0.89, 0.12, 0.39]
-      ];
-      bldgs.forEach(([bx, bw, bh], idx) => {
-        const rx = x + bx * w;
-        const rw = bw * w;
-        const rh = bh * h;
-        const ry = vanishY - rh + h * 0.04;
-        ctx.fillStyle = idx % 2 === 0 ? (isNight ? '#121E31' : '#253954') : (isNight ? '#17263D' : '#2E4665');
-        ctx.fillRect(rx, ry, rw, rh + h * 0.1);
-        ctx.fillStyle = 'rgba(240, 224, 186, 0.32)';
-        for (let wy = ry + 12; wy < vanishY - 8; wy += 14) {
-          for (let wx = rx + 6; wx < rx + rw - 8; wx += 11) {
-            if (((Math.round(wx) * 7 + Math.round(wy) * 13 + idx * 5) % 9) < 3) {
-              ctx.fillRect(wx, wy, 4, 5);
-            }
-          }
+    function getSmoothReelTick(nowMs, isPreview) {
+      const tdMs = Math.max(20, tickDurationSec() * 1000);
+      if (state.playing) {
+        if (reelState._lastTickVal !== state.playTick) {
+          reelState._lastTickVal = state.playTick;
+          reelState._lastTickAt = nowMs;
+        }
+        const sub = Math.max(0, Math.min(0.96, (nowMs - (reelState._lastTickAt || nowMs)) / tdMs));
+        return (state.playTick + sub) % TOTAL_TICKS;
+      }
+      if (isPreview) {
+        return ((nowMs / tdMs) * 0.72) % TOTAL_TICKS;
+      }
+      return state.playTick;
+    }
+
+    function buildReelKeyboardLayout(minMidi, maxMidi, x, y, w, h) {
+      const blackPcs = new Set([1, 3, 6, 8, 10]);
+      const whites = [];
+      for (let m = minMidi; m <= maxMidi; m++) {
+        if (!blackPcs.has(m % 12)) whites.push(m);
+      }
+      const whiteW = w / Math.max(1, whites.length);
+      const blackW = whiteW * 0.64;
+      const blackH = h * 0.60;
+      const map = new Map();
+      let wi = 0;
+      for (let m = minMidi; m <= maxMidi; m++) {
+        const isBlack = blackPcs.has(m % 12);
+        if (!isBlack) {
+          const kx = x + wi * whiteW;
+          map.set(m, { midi: m, isBlack: false, x: kx, y, w: whiteW, h, cx: kx + whiteW * 0.5 });
+          wi++;
+        } else {
+          const kx = x + wi * whiteW - blackW * 0.5;
+          map.set(m, { midi: m, isBlack: true, x: kx, y, w: blackW, h: blackH, cx: kx + blackW * 0.5 });
+        }
+      }
+      return { map, minMidi, maxMidi, whiteW, blackW, blackH, x, y, w, h };
+    }
+
+    function foldMidiToKeyboard(midi, minMidi, maxMidi) {
+      let m = midi;
+      while (m < minMidi) m += 12;
+      while (m > maxMidi) m -= 12;
+      return m;
+    }
+
+    function collectActiveReelKeys(smoothTick, minMidi, maxMidi, nowMs, isPreview) {
+      const active = new Map();
+      const prio = { bass: 1, chord: 2, flourish: 3, melody: 4 };
+      const put = (midi, layer) => {
+        const fm = foldMidiToKeyboard(midi, minMidi, maxMidi);
+        const cur = active.get(fm);
+        if (!cur || (prio[layer] || 0) >= (prio[cur] || 0)) active.set(fm, layer);
+      };
+      for (const n of state.notes) {
+        if (isLayerMuted(n.layer)) continue;
+        const len = Math.max(1.4, n.len);
+        let dStart = (n.tick - smoothTick + TOTAL_TICKS) % TOTAL_TICKS;
+        if (dStart > TOTAL_TICKS - len) dStart -= TOTAL_TICKS;
+        if (dStart <= 0 && dStart + len > 0) {
+          put(n.midi, n.layer);
+        }
+      }
+      if (!isPreview || state.playing) {
+        activeVisualNotes.forEach((until, midi) => {
+          if (until > nowMs) put(midi, 'melody');
+        });
+      }
+      return active;
+    }
+
+    function drawReelPianoKeyboard(ctx, layout, activeKeys, pal, compact = false) {
+      const { map, x, y, w, h } = layout;
+      // Subtle recessed tray under keys
+      ctx.fillStyle = compact ? '#0A0817' : '#090714';
+      reelRoundRect(ctx, x - 4, y - 2, w + 8, h + 6, compact ? 10 : 14);
+      ctx.fill();
+
+      const layerGrad = (layer) => {
+        if (layer === 'melody') return [pal.sakura, '#F9A8D4'];
+        if (layer === 'flourish') return [pal.orchid, '#E9D5FF'];
+        if (layer === 'bass') return [pal.mint, '#99F6E4'];
+        return [pal.indigo, '#A5B4FC'];
+      };
+
+      // Pass 1: White Porcelain keys
+      map.forEach(k => {
+        if (k.isBlack) return;
+        const layer = activeKeys.get(k.midi);
+        const kx = k.x + 0.9;
+        const kw = Math.max(2, k.w - 1.8);
+        const kh = k.h - (layer ? 1 : 3);
+        if (layer) {
+          const [c1, c2] = layerGrad(layer);
+          const g = ctx.createLinearGradient(kx, k.y, kx, k.y + kh);
+          g.addColorStop(0, c2);
+          g.addColorStop(1, c1);
+          ctx.fillStyle = g;
+        } else {
+          const g = ctx.createLinearGradient(kx, k.y, kx, k.y + kh);
+          g.addColorStop(0, '#FFFFFF');
+          g.addColorStop(1, '#E9E5F8');
+          ctx.fillStyle = g;
+        }
+        reelRoundRect(ctx, kx, k.y, kw, kh, compact ? 4 : 6);
+        ctx.fill();
+        if (!layer) {
+          ctx.fillStyle = 'rgba(130, 120, 180, 0.28)';
+          ctx.fillRect(kx + 1, k.y + kh - 3, kw - 2, 3);
         }
       });
 
-      // Converging wet snowy Tokyo street & sidewalks
-      ctx.fillStyle = isNight ? '#1B2534' : '#303F52';
-      ctx.beginPath();
-      ctx.moveTo(x - 10, y + h);
-      ctx.lineTo(vanishX - 24, vanishY);
-      ctx.lineTo(vanishX + 24, vanishY);
-      ctx.lineTo(x + w + 10, y + h);
-      ctx.closePath();
-      ctx.fill();
+      // Pass 2: Obsidian black keys
+      map.forEach(k => {
+        if (!k.isBlack) return;
+        const layer = activeKeys.get(k.midi);
+        const kx = k.x;
+        const kw = k.w;
+        const kh = k.h;
+        if (layer) {
+          const [c1, c2] = layerGrad(layer);
+          const g = ctx.createLinearGradient(kx, k.y, kx, k.y + kh);
+          g.addColorStop(0, c2);
+          g.addColorStop(1, c1);
+          ctx.fillStyle = g;
+        } else {
+          const g = ctx.createLinearGradient(kx, k.y, kx, k.y + kh);
+          g.addColorStop(0, '#2C2747');
+          g.addColorStop(1, '#120F22');
+          ctx.fillStyle = g;
+        }
+        reelRoundRect(ctx, kx, k.y, kw, kh, compact ? 3 : 4.5);
+        ctx.fill();
+        ctx.strokeStyle = layer ? 'rgba(255,255,255,0.55)' : 'rgba(180, 175, 230, 0.16)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      });
+    }
 
-      // Snow-dusted left and right curbs
-      ctx.fillStyle = isNight ? 'rgba(186, 210, 238, 0.26)' : 'rgba(232, 242, 252, 0.65)';
-      ctx.beginPath();
-      ctx.moveTo(x, y + h);
-      ctx.lineTo(vanishX - 22, vanishY);
-      ctx.lineTo(vanishX - 36, vanishY);
-      ctx.lineTo(x - 40, y + h);
-      ctx.closePath();
-      ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(x + w, y + h);
-      ctx.lineTo(vanishX + 22, vanishY);
-      ctx.lineTo(vanishX + 38, vanishY);
-      ctx.lineTo(x + w + 42, y + h);
-      ctx.closePath();
-      ctx.fill();
-
-      // Dashed center road reflection line
-      ctx.strokeStyle = isNight ? 'rgba(164, 198, 236, 0.34)' : 'rgba(232, 241, 252, 0.55)';
-      ctx.lineWidth = 2;
-      ctx.setLineDash([14, 16]);
-      ctx.beginPath();
-      ctx.moveTo(vanishX, vanishY + 12);
-      ctx.lineTo(x + w * 0.49, y + h);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      // Warm street lamp glow + reflections on wet road
-      const lamps = [
-        { lx: x + w * 0.19, ly: y + h * 0.41, baseX: x + w * 0.12, baseY: y + h * 0.86, s: 1.0 },
-        { lx: x + w * 0.83, ly: y + h * 0.44, baseX: x + w * 0.90, baseY: y + h * 0.83, s: 0.9 },
-        { lx: x + w * 0.34, ly: y + h * 0.51, baseX: x + w * 0.30, baseY: y + h * 0.70, s: 0.62 },
-        { lx: x + w * 0.69, ly: y + h * 0.52, baseX: x + w * 0.72, baseY: y + h * 0.69, s: 0.58 }
+    function drawReelAuroraWaves(ctx, x, y, w, h, slice, nowMs, pal, alphaScale = 1) {
+      const bins = slice.length;
+      const waves = [
+        { col: pal.indigo, phase: 0.0, amp: 0.28, yBase: 0.56, lw: 3.0, fillA: 0.14 },
+        { col: pal.orchid, phase: 1.9, amp: 0.24, yBase: 0.52, lw: 2.5, fillA: 0.11 },
+        { col: pal.sakura, phase: 3.8, amp: 0.20, yBase: 0.60, lw: 2.0, fillA: 0.09 }
       ];
-      lamps.forEach((l, idx) => {
-        ctx.strokeStyle = isNight ? '#0C1422' : '#1E2D40';
-        ctx.lineWidth = 3 * l.s;
+      const pts = 24;
+      waves.forEach((wv, wi) => {
+        ctx.save();
         ctx.beginPath();
-        ctx.moveTo(l.baseX, l.baseY);
-        ctx.lineTo(l.baseX, l.ly);
-        ctx.lineTo(l.lx, l.ly);
+        const coords = [];
+        for (let i = 0; i <= pts; i++) {
+          const frac = i / pts;
+          const bIdx = Math.min(bins - 1, Math.floor(Math.abs(frac - 0.5) * 2 * (bins * 0.72)));
+          const env = Math.sin(frac * Math.PI);
+          const energy = (slice[bIdx] || 0) / 255;
+          const wave = Math.sin(frac * 6.4 + nowMs * 0.0022 * (1 + wi * 0.18) + wv.phase)
+            * (16 + energy * h * wv.amp) * env;
+          const px = x + frac * w;
+          const py = y + h * wv.yBase + wave - energy * 18 * env;
+          coords.push([px, py]);
+        }
+        ctx.moveTo(coords[0][0], coords[0][1]);
+        for (let i = 1; i < coords.length - 1; i++) {
+          const mx = (coords[i][0] + coords[i + 1][0]) * 0.5;
+          const my = (coords[i][1] + coords[i + 1][1]) * 0.5;
+          ctx.quadraticCurveTo(coords[i][0], coords[i][1], mx, my);
+        }
+        const last = coords[coords.length - 1];
+        ctx.lineTo(last[0], last[1]);
+        ctx.strokeStyle = wv.col;
+        ctx.globalAlpha = 0.75 * alphaScale;
+        ctx.lineWidth = wv.lw;
+        ctx.shadowColor = wv.col;
+        ctx.shadowBlur = 16;
         ctx.stroke();
-        const r = (44 + avgEnergy * 18) * l.s;
-        const lg = ctx.createRadialGradient(l.lx, l.ly + 2, 2, l.lx, l.ly + 2, r);
-        lg.addColorStop(0, idx % 2 === 0 ? 'rgba(255, 224, 168, 0.92)' : 'rgba(190, 228, 255, 0.92)');
-        lg.addColorStop(0.35, idx % 2 === 0 ? 'rgba(255, 198, 128, 0.28)' : 'rgba(116, 178, 240, 0.28)');
-        lg.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = lg;
-        ctx.beginPath();
-        ctx.arc(l.lx, l.ly + 2, r, 0, Math.PI * 2);
+
+        // Soft silk fill beneath curve
+        ctx.shadowBlur = 0;
+        ctx.lineTo(x + w, y + h);
+        ctx.lineTo(x, y + h);
+        ctx.closePath();
+        const fg = ctx.createLinearGradient(x, y + h * 0.35, x, y + h);
+        fg.addColorStop(0, wv.col);
+        fg.addColorStop(1, 'rgba(16, 14, 32, 0)');
+        ctx.fillStyle = fg;
+        ctx.globalAlpha = wv.fillA * alphaScale;
         ctx.fill();
-        ctx.fillStyle = idx % 2 === 0 ? '#FFF1CE' : '#EAF6FF';
-        ctx.beginPath();
-        ctx.arc(l.lx, l.ly + 2, 3.8 * l.s, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = idx % 2 === 0 ? 'rgba(255, 208, 148, 0.14)' : 'rgba(138, 196, 250, 0.16)';
-        ctx.fillRect(l.lx - 14 * l.s, vanishY + 12, 28 * l.s, (y + h - vanishY) * 0.55);
+        ctx.restore();
       });
+    }
 
-      // Overhead Tokyo powerlines silhouetted across the dusk sky
-      ctx.strokeStyle = isNight ? 'rgba(10, 18, 32, 0.65)' : 'rgba(28, 44, 66, 0.55)';
-      ctx.lineWidth = 1.4;
-      [0.21, 0.26, 0.34].forEach((py, idx) => {
-        ctx.beginPath();
-        ctx.moveTo(x - 10, y + h * (py - 0.04));
-        ctx.quadraticCurveTo(x + w * 0.45, y + h * (py + 0.08 + idx * 0.02), x + w + 10, y + h * (py + 0.02));
-        ctx.stroke();
-      });
-
-      // Falling parallax snowflakes
-      for (const f of reelState.snowflakes) {
-        f.y = (f.y + f.vy * dtSec) % 1;
-        f.x = (f.x + (f.drift + Math.sin(nowMs / 950 + f.phase) * 0.014) * dtSec + 1) % 1;
-        ctx.fillStyle = `rgba(240, 248, 255, ${f.alpha})`;
-        ctx.beginPath();
-        ctx.arc(x + f.x * w, y + f.y * h, f.r, 0, Math.PI * 2);
+    function drawReelCapsuleEQ(ctx, x, y, w, h, slice, pal, mirrored = true) {
+      const bars = 32;
+      const gap = 5;
+      const barW = (w - gap * (bars - 1)) / bars;
+      const grad = ctx.createLinearGradient(x, y, x + w, y);
+      grad.addColorStop(0, pal.mint);
+      grad.addColorStop(0.32, pal.indigo);
+      grad.addColorStop(0.68, pal.orchid);
+      grad.addColorStop(1, pal.sakura);
+      ctx.save();
+      ctx.fillStyle = grad;
+      for (let i = 0; i < bars; i++) {
+        const dist = Math.abs((i + 0.5) / bars - 0.5) * 2;
+        const idx = Math.min(slice.length - 1, Math.floor(dist * (slice.length * 0.78)));
+        const v = Math.max(0.08, (slice[idx] || 0) / 255);
+        const bh = Math.max(barW, v * h);
+        const bx = x + i * (barW + gap);
+        const by = mirrored ? (y + (h - bh) * 0.5) : (y + h - bh);
+        ctx.globalAlpha = 0.35 + v * 0.65;
+        reelRoundRect(ctx, bx, by, barW, bh, barW * 0.5);
         ctx.fill();
       }
-
-      // Subtle bottom scrim + caption
-      const scrim = ctx.createLinearGradient(x, y + h - 96, x, y + h);
-      scrim.addColorStop(0, 'rgba(10, 16, 28, 0)');
-      scrim.addColorStop(1, 'rgba(10, 16, 28, 0.74)');
-      ctx.fillStyle = scrim;
-      ctx.fillRect(x, y + h - 96, w, 96);
-
-      ctx.fillStyle = 'rgba(232, 242, 255, 0.84)';
-      ctx.font = '700 12px ui-monospace, monospace';
-      ctx.textAlign = 'left';
-      ctx.fillText(getReelHeroCaption('TOKYO DUSK'), x + 16, y + h - 44);
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = '800 22px ui-sans-serif, system-ui, sans-serif';
-      ctx.fillText(chordLabel, x + 16, y + h - 18);
-
       ctx.restore();
     }
 
-    function drawGlassOrbArt(ctx, x, y, w, h, dtSec, nowMs, avgEnergy, isNight, chordLabel) {
+    function drawReelOledPianoRoll(ctx, x, y, w, h, smoothTick, barIdx, pal, compact = false) {
+      const headH = compact ? 0 : 32;
+      const gridY = y + headH;
+      const gridH = h - headH;
+      const minM = 36, maxM = 94, range = maxM - minM;
+
+      // Subtle bar separators & active bar glow
+      for (let b = 0; b < NUM_BARS; b++) {
+        const bx = x + (b / NUM_BARS) * w;
+        const bw = w / NUM_BARS;
+        if (b === barIdx) {
+          const bg = ctx.createLinearGradient(bx, gridY, bx, gridY + gridH);
+          bg.addColorStop(0, `rgba(${pal.voiceRgb}, 0.22)`);
+          bg.addColorStop(1, `rgba(${pal.voiceRgb}, 0.05)`);
+          ctx.fillStyle = bg;
+          ctx.fillRect(bx, gridY, bw, gridH);
+        }
+        ctx.strokeStyle = b === 4 ? 'rgba(192, 180, 255, 0.26)' : 'rgba(168, 178, 255, 0.10)';
+        ctx.lineWidth = b === 4 ? 1.5 : 1;
+        ctx.beginPath();
+        ctx.moveTo(bx, y);
+        ctx.lineTo(bx, y + h);
+        ctx.stroke();
+
+        if (!compact) {
+          const cShort = chordDisplayName(state.prog[b % state.prog.length], state.keyRoot)
+            .replace('M9', 'Δ').replace('m11', 'm').replace('7#5', '7+');
+          ctx.fillStyle = b === barIdx ? '#FFFFFF' : 'rgba(182, 176, 224, 0.65)';
+          ctx.font = '700 12px "JetBrains Mono", ui-monospace, monospace';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`${b + 1} ${cShort.slice(0, 5)}`, bx + 7, y + headH * 0.5);
+        }
+      }
+
+      if (!compact) {
+        ctx.strokeStyle = 'rgba(168, 178, 255, 0.16)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x, gridY);
+        ctx.lineTo(x + w, gridY);
+        ctx.stroke();
+      }
+
+      // Glossy candy-glass rounded MIDI capsules
+      for (const n of state.notes) {
+        if (n.midi < minM || n.midi > maxM) continue;
+        const isMuted = isLayerMuted(n.layer);
+        const nx = x + (n.tick / TOTAL_TICKS) * w;
+        const nw = Math.max(compact ? 4 : 6, (n.len / TOTAL_TICKS) * w - 1);
+        const nh = Math.max(compact ? 3.5 : 6.5, gridH / range + 1.4);
+        const ny = gridY + ((maxM - n.midi) / range) * (gridH - nh);
+        const len = Math.max(2, n.len);
+        let dStart = (n.tick - smoothTick + TOTAL_TICKS) % TOTAL_TICKS;
+        if (dStart > TOTAL_TICKS - len) dStart -= TOTAL_TICKS;
+        const isHit = !isMuted && dStart <= 0 && dStart + len > 0;
+
+        const baseCol = n.layer === 'melody' ? pal.sakura
+          : (n.layer === 'flourish' ? pal.orchid
+          : (n.layer === 'bass' ? pal.mint : pal.indigo));
+
+        ctx.save();
+        if (isHit) {
+          ctx.shadowColor = baseCol;
+          ctx.shadowBlur = compact ? 10 : 16;
+          ctx.fillStyle = n.layer === 'melody' ? '#FFFFFF' : baseCol;
+          ctx.globalAlpha = 1;
+        } else {
+          ctx.fillStyle = baseCol;
+          ctx.globalAlpha = isMuted ? 0.12 : (n.layer === 'chord' ? 0.56 : 0.85);
+        }
+        reelRoundRect(ctx, nx, ny, nw, nh, nh * 0.45);
+        ctx.fill();
+        if (!compact && !isMuted && nh >= 5) {
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.36)';
+          ctx.fillRect(nx + 2, ny + 1, Math.max(1, nw - 4), 1.4);
+        }
+        ctx.restore();
+      }
+
+      // Luminous playhead beam + glowing bead
+      const px = x + (smoothTick / TOTAL_TICKS) * w;
       ctx.save();
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.shadowColor = pal.sakura;
+      ctx.shadowBlur = 14;
+      ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.rect(x, y, w, h);
+      ctx.moveTo(px, gridY);
+      ctx.lineTo(px, gridY + gridH);
+      ctx.stroke();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(px, gridY + 3, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawReelHeaderPill(ctx, W, pal, nowMs, isPreview, darkGlass = false) {
+      const x = 32, y = 44, w = W - 64, h = 62;
+      ctx.save();
+      ctx.fillStyle = darkGlass ? 'rgba(20, 18, 38, 0.78)' : pal.cardBg;
+      ctx.strokeStyle = darkGlass ? 'rgba(192, 186, 255, 0.22)' : pal.cardBorder;
+      ctx.lineWidth = 1.5;
+      if (!darkGlass) {
+        ctx.shadowColor = pal.isNight ? 'rgba(0,0,0,0.35)' : 'rgba(42, 30, 92, 0.08)';
+        ctx.shadowBlur = 18;
+        ctx.shadowOffsetY = 6;
+      }
+      reelRoundRect(ctx, x, y, w, h, 20);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
+      ctx.stroke();
+
+      // Gradient 4-point Prism Star + MIRAGE wordmark
+      const starGrad = ctx.createLinearGradient(x + 18, y + 18, x + 42, y + 44);
+      starGrad.addColorStop(0, pal.indigo);
+      starGrad.addColorStop(1, pal.sakura);
+      ctx.fillStyle = starGrad;
+      drawPrismStar(ctx, x + 30, y + h * 0.5, 11, 3.6);
+      ctx.fill();
+
+      const textMain = darkGlass ? '#F4F2FF' : pal.ink;
+      const textMuted = darkGlass ? 'rgba(196, 190, 232, 0.76)' : pal.muted;
+      ctx.fillStyle = textMain;
+      ctx.font = '800 20px "Outfit", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('MIRAGE', x + 49, y + h * 0.5 + 1);
+
+      // Voice pair + BPM meta
+      const cv = (CHORD_VOICES[state.chordVoice] || CHORD_VOICES.grand).label;
+      const lv = (LEAD_VOICES[state.leadVoice] || LEAD_VOICES.grand).label;
+      ctx.fillStyle = textMuted;
+      ctx.font = '700 13px "JetBrains Mono", ui-monospace, monospace';
+      ctx.fillText(`${state.bpm} BPM · ${NOTE_NAMES[state.keyRoot]} · ${cv}+${lv}`, x + 158, y + h * 0.5 + 1);
+
+      // Right REC or Arc pill
+      if (isPreview && !reelState.recording) {
+        const tag = reelState.arc === 'drop' ? 'AUTO DROP' : `${reelState.arc} BAR`;
+        ctx.font = '700 12px "JetBrains Mono", ui-monospace, monospace';
+        const tw = ctx.measureText(tag).width + 22;
+        ctx.fillStyle = `rgba(${pal.voiceRgb}, 0.16)`;
+        reelRoundRect(ctx, x + w - tw - 14, y + 17, tw, 28, 14);
+        ctx.fill();
+        ctx.fillStyle = darkGlass ? '#E0E7FF' : pal.voiceCol;
+        ctx.textAlign = 'center';
+        ctx.fillText(tag, x + w - tw * 0.5 - 14, y + 31.5);
+      } else {
+        const pulse = 0.45 + 0.55 * Math.sin(nowMs / 170);
+        ctx.fillStyle = 'rgba(244, 63, 94, 0.16)';
+        reelRoundRect(ctx, x + w - 84, y + 17, 70, 28, 14);
+        ctx.fill();
+        ctx.fillStyle = pal.rec;
+        ctx.globalAlpha = pulse;
+        ctx.beginPath();
+        ctx.arc(x + w - 66, y + 31, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.font = '800 13px "JetBrains Mono", ui-monospace, monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText('REC', x + w - 54, y + 31.5);
+      }
+      ctx.restore();
+    }
+
+    function drawReelFooter(ctx, W, y, frac, pal, darkGlass = false) {
+      const x = 36, w = W - 72;
+      ctx.save();
+      ctx.fillStyle = darkGlass ? 'rgba(255, 255, 255, 0.14)' : pal.line;
+      reelRoundRect(ctx, x, y, w, 6, 3);
+      ctx.fill();
+
+      const pg = ctx.createLinearGradient(x, y, x + w, y);
+      pg.addColorStop(0, pal.indigo);
+      pg.addColorStop(0.55, pal.orchid);
+      pg.addColorStop(1, pal.sakura);
+      ctx.fillStyle = pg;
+      reelRoundRect(ctx, x, y, Math.max(8, w * frac), 6, 3);
+      ctx.fill();
+
+      const textMuted = darkGlass ? 'rgba(202, 196, 236, 0.72)' : pal.muted;
+      ctx.fillStyle = textMuted;
+      ctx.font = '700 13px "JetBrains Mono", ui-monospace, monospace';
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+      ctx.fillText(`✦ MIRAGE STUDIO · ${NOTE_NAMES[state.keyRoot]} MAJ`, x, y + 26);
+      if (reelState.handle) {
+        ctx.textAlign = 'right';
+        ctx.fillStyle = darkGlass ? '#F4F2FF' : pal.ink;
+        ctx.fillText(reelState.handle, x + w, y + 26);
+      }
+      ctx.restore();
+    }
+
+    function drawReelPrismMode(ctx, W, H, pal, meta) {
+      const { slice, avgEnergy, smoothTick, barIdx, beat, chordName, chordMood, chordRoman, isSpicy, nowMs, dtSec, frac, isPreview } = meta;
+
+      // Ambient Porcelain / Midnight Prism Canvas with soft voice-tinted radial glow
+      ctx.fillStyle = pal.bg;
+      ctx.fillRect(0, 0, W, H);
+      const auraTop = ctx.createRadialGradient(W * 0.25, 110, 20, W * 0.35, 180, 560);
+      auraTop.addColorStop(0, `rgba(${pal.voiceRgb}, ${pal.isNight ? 0.28 : 0.19})`);
+      auraTop.addColorStop(0.55, `rgba(168, 85, 247, ${pal.isNight ? 0.12 : 0.08})`);
+      auraTop.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = auraTop;
+      ctx.fillRect(0, 0, W, H);
+      const auraBot = ctx.createRadialGradient(W * 0.82, H * 0.78, 20, W * 0.75, H * 0.76, 460);
+      auraBot.addColorStop(0, `rgba(236, 72, 153, ${pal.isNight ? 0.18 : 0.11})`);
+      auraBot.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = auraBot;
+      ctx.fillRect(0, 0, W, H);
+
+      drawReelHeaderPill(ctx, W, pal, nowMs, isPreview, false);
+
+      // Upper Hero Inlaid Dark-Glass OLED Card (y = 126..668)
+      const heroX = 32, heroY = 126, heroW = W - 64, heroH = 542;
+      ctx.save();
+      ctx.shadowColor = pal.isNight ? 'rgba(0,0,0,0.48)' : 'rgba(32, 24, 72, 0.18)';
+      ctx.shadowBlur = 28;
+      ctx.shadowOffsetY = 12;
+      reelRoundRect(ctx, heroX, heroY, heroW, heroH, 28);
+      const oledGrad = ctx.createLinearGradient(heroX, heroY, heroX, heroY + heroH);
+      oledGrad.addColorStop(0, '#1B1733');
+      oledGrad.addColorStop(0.55, '#120F24');
+      oledGrad.addColorStop(1, '#0B0917');
+      ctx.fillStyle = oledGrad;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
       ctx.clip();
 
-      const bgGrad = ctx.createLinearGradient(x, y, x + w, y + h);
-      if (isNight) {
-        bgGrad.addColorStop(0, '#0D1524');
-        bgGrad.addColorStop(0.55, '#192B46');
-        bgGrad.addColorStop(1, '#0F1826');
-      } else {
-        bgGrad.addColorStop(0, '#DCE7F4');
-        bgGrad.addColorStop(0.5, '#C4D7EC');
-        bgGrad.addColorStop(1, '#8FAFC9');
-      }
-      ctx.fillStyle = bgGrad;
-      ctx.fillRect(x, y, w, h);
+      // Inner chord/voice prism bloom
+      const cx = heroX + heroW * 0.5;
+      const cy = heroY + 228;
+      const bloomCol = isSpicy ? '192, 132, 252' : pal.voiceRgb;
+      const halo = ctx.createRadialGradient(cx, cy, 18, cx, cy, 240 + avgEnergy * 75);
+      halo.addColorStop(0, `rgba(${bloomCol}, ${0.34 + avgEnergy * 0.24})`);
+      halo.addColorStop(0.55, 'rgba(236, 72, 153, 0.12)');
+      halo.addColorStop(1, 'rgba(12, 10, 24, 0)');
+      ctx.fillStyle = halo;
+      ctx.fillRect(heroX, heroY, heroW, heroH);
 
-      ctx.strokeStyle = isNight ? 'rgba(142, 188, 238, 0.08)' : 'rgba(42, 72, 108, 0.12)';
-      ctx.lineWidth = 1;
-      for (let gx = x; gx <= x + w; gx += 32) {
-        ctx.beginPath(); ctx.moveTo(gx, y); ctx.lineTo(gx, y + h); ctx.stroke();
-      }
-      for (let gy = y; gy <= y + h; gy += 32) {
-        ctx.beginPath(); ctx.moveTo(x, gy); ctx.lineTo(x + w, gy); ctx.stroke();
+      // Twinkling prism dust particles
+      for (const f of reelState.snowflakes) {
+        f.y = (f.y + f.vy * dtSec * 0.55) % 1;
+        f.x = (f.x + Math.sin(nowMs / 1300 + f.phase) * 0.012 * dtSec + 1) % 1;
+        const px = heroX + f.x * heroW;
+        const py = heroY + f.y * heroH;
+        ctx.fillStyle = `rgba(232, 230, 255, ${f.alpha * 0.52})`;
+        if (f.r > 2.6) {
+          drawPrismStar(ctx, px, py, f.r * 2.1, f.r * 0.55);
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.arc(px, py, f.r * 0.78, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
 
-      const cx = x + w * 0.5;
-      const cy = y + h * 0.48 + Math.sin(nowMs / 1100) * 6;
-      const R = Math.min(w, h) * (0.31 + avgEnergy * 0.06);
+      // Layered silky FFT aurora ribbons
+      drawReelAuroraWaves(ctx, heroX, heroY + 40, heroW, 380, slice, nowMs, pal, 0.92);
 
-      const aura = ctx.createRadialGradient(cx, cy, R * 0.25, cx, cy, R * 1.65);
-      aura.addColorStop(0, isNight ? 'rgba(128, 190, 250, 0.44)' : 'rgba(255, 255, 255, 0.72)');
-      aura.addColorStop(0.55, 'rgba(92, 150, 218, 0.18)');
-      aura.addColorStop(1, 'rgba(92, 150, 218, 0)');
-      ctx.fillStyle = aura;
+      // Reactive radial crystalline halo behind chord hero
+      const ringR = 114 + avgEnergy * 20;
+      const spokes = 48;
+      for (let i = 0; i < spokes; i++) {
+        const a = (i / spokes) * Math.PI * 2 - Math.PI / 2 + nowMs * 0.00018;
+        const mIdx = i < spokes / 2 ? Math.min(slice.length - 1, i * 2) : Math.min(slice.length - 1, (spokes - 1 - i) * 2);
+        const mag = ((slice[mIdx] || 0) / 255) * 34;
+        ctx.strokeStyle = i % 3 === 0 ? pal.sakura : (isSpicy ? pal.orchid : pal.indigo);
+        ctx.globalAlpha = 0.24 + ((slice[mIdx] || 0) / 255) * 0.72;
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a) * (ringR + 4), cy + Math.sin(a) * (ringR + 4));
+        ctx.lineTo(cx + Math.cos(a) * (ringR + 8 + mag), cy + Math.sin(a) * (ringR + 8 + mag));
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+
+      // Frosted center medallion + subtle 4-point prism watermark
+      ctx.fillStyle = 'rgba(18, 15, 36, 0.56)';
       ctx.beginPath();
-      ctx.arc(cx, cy, R * 1.65, 0, Math.PI * 2);
+      ctx.arc(cx, cy, ringR - 2, 0, Math.PI * 2);
       ctx.fill();
-
-      const orbG = ctx.createRadialGradient(cx - R * 0.34, cy - R * 0.38, R * 0.08, cx, cy, R);
-      orbG.addColorStop(0, '#FFFFFF');
-      orbG.addColorStop(0.28, isNight ? '#A9D2F8' : '#EBF4FE');
-      orbG.addColorStop(0.68, isNight ? '#467BB2' : '#5F8FBE');
-      orbG.addColorStop(1, isNight ? '#1E3556' : '#355A84');
-      ctx.fillStyle = orbG;
-      ctx.beginPath();
-      ctx.arc(cx, cy, R, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(-0.32 + Math.sin(nowMs / 2400) * 0.08);
-      ctx.strokeStyle = isNight ? 'rgba(204, 232, 255, 0.52)' : 'rgba(255, 255, 255, 0.78)';
+      ctx.strokeStyle = isSpicy ? 'rgba(192, 132, 252, 0.55)' : 'rgba(165, 180, 252, 0.42)';
       ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, R * 1.32, R * 0.34, 0, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.rotate(0.76);
-      ctx.strokeStyle = 'rgba(181, 138, 209, 0.48)';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, R * 1.18, R * 0.28, 0, 0, Math.PI * 2);
-      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+      drawPrismStar(ctx, cx, cy, ringR * 0.78, ringR * 0.20);
+      ctx.fill();
+
+      // Center Chord Hero Typography
+      ctx.fillStyle = '#FFFFFF';
+      const chordSz = chordName.length >= 6 ? 46 : (chordName.length >= 5 ? 54 : 62);
+      ctx.font = `800 ${chordSz}px "Outfit", "Plus Jakarta Sans", ui-sans-serif, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.shadowColor = isSpicy ? pal.orchid : pal.indigo;
+      ctx.shadowBlur = 22;
+      ctx.fillText(chordName, cx, cy - 12);
+      ctx.shadowBlur = 0;
+
+      // Mood + Roman pill inside medallion
+      const moodTxt = `${chordMood} · ${chordRoman}`;
+      ctx.font = '700 13px "JetBrains Mono", ui-monospace, monospace';
+      const mw = ctx.measureText(moodTxt).width + 24;
+      ctx.fillStyle = isSpicy ? 'rgba(192, 132, 252, 0.24)' : 'rgba(129, 140, 248, 0.22)';
+      reelRoundRect(ctx, cx - mw * 0.5, cy + 26, mw, 26, 13);
+      ctx.fill();
+      ctx.fillStyle = isSpicy ? '#E9D5FF' : '#E0E7FF';
+      ctx.fillText(moodTxt, cx, cy + 39.5);
+
+      ctx.fillStyle = 'rgba(192, 188, 230, 0.72)';
+      ctx.font = '700 12px "JetBrains Mono", ui-monospace, monospace';
+      ctx.fillText(`BAR ${barIdx + 1}.${beat}`, cx, cy + 72);
+
+      // Mirrored Capsule Equalizer inside lower Hero OLED
+      drawReelCapsuleEQ(ctx, heroX + 42, heroY + 392, heroW - 84, 72, slice, pal, true);
+
+      // Track Title & Handle neatly anchored at bottom of Hero OLED
+      const titleStr = getReelTrackTitle();
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 22px "Outfit", "Plus Jakarta Sans", ui-sans-serif, sans-serif';
+      ctx.fillText(titleStr, heroX + 26, heroY + heroH - 36);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = 'rgba(202, 198, 242, 0.76)';
+      ctx.font = '700 13px "JetBrains Mono", ui-monospace, monospace';
+      ctx.fillText(reelState.handle || (SCENES[state.scene]?.label || 'CHOP'), heroX + heroW - 26, heroY + heroH - 35);
       ctx.restore();
 
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
-      ctx.beginPath();
-      ctx.ellipse(cx - R * 0.33, cy - R * 0.36, R * 0.24, R * 0.11, -0.58, 0, Math.PI * 2);
-      ctx.fill();
+      // Crisp specular border around Hero OLED
+      reelRoundRect(ctx, heroX, heroY, heroW, heroH, 28);
+      ctx.strokeStyle = 'rgba(180, 186, 255, 0.22)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
 
+      // Lower Stage: Inlaid Dark-Glass OLED Piano Roll + Illuminated Mini Piano Keyboard (y = 688..1136)
+      const stageX = 32, stageY = 688, stageW = W - 64, stageH = 448;
+      ctx.save();
+      ctx.shadowColor = pal.isNight ? 'rgba(0,0,0,0.45)' : 'rgba(32, 24, 72, 0.14)';
+      ctx.shadowBlur = 24;
+      ctx.shadowOffsetY = 10;
+      reelRoundRect(ctx, stageX, stageY, stageW, stageH, 26);
+      ctx.fillStyle = '#110E22';
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
+      ctx.clip();
+
+      drawReelOledPianoRoll(ctx, stageX, stageY, stageW, 342, smoothTick, barIdx, pal, false);
+
+      // Sculpted illuminated mini keyboard along bottom of OLED stage
+      const kbLayout = buildReelKeyboardLayout(36, 88, stageX + 12, stageY + 350, stageW - 24, 86);
+      const activeKeys = collectActiveReelKeys(smoothTick, 36, 88, nowMs, isPreview);
+      drawReelPianoKeyboard(ctx, kbLayout, activeKeys, pal, true);
+      ctx.restore();
+
+      reelRoundRect(ctx, stageX, stageY, stageW, stageH, 26);
+      ctx.strokeStyle = 'rgba(180, 186, 255, 0.20)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      drawReelFooter(ctx, W, 1164, frac, pal, false);
+    }
+
+    function drawReelFallingMode(ctx, W, H, pal, meta) {
+      const { slice, avgEnergy, smoothTick, barIdx, beat, chordName, chordMood, chordRoman, isSpicy, nowMs, dtSec, frac, isPreview } = meta;
+
+      // Full-bleed Obsidian Prism stage
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+      bgGrad.addColorStop(0, '#0D0B1A');
+      bgGrad.addColorStop(0.58, '#131028');
+      bgGrad.addColorStop(1, '#090714');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Ambient top & strike-line prism bokeh aura
+      const bloomCol = isSpicy ? '192, 132, 252' : pal.voiceRgb;
+      const topAura = ctx.createRadialGradient(W * 0.5, 220, 20, W * 0.5, 260, 440);
+      topAura.addColorStop(0, `rgba(${bloomCol}, ${0.22 + avgEnergy * 0.14})`);
+      topAura.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = topAura;
+      ctx.fillRect(0, 0, W, H);
+
+      const strikeY = 936;
+      const strikeAura = ctx.createRadialGradient(W * 0.5, strikeY, 30, W * 0.5, strikeY, 420);
+      strikeAura.addColorStop(0, `rgba(236, 72, 153, ${0.20 + avgEnergy * 0.22})`);
+      strikeAura.addColorStop(0.5, `rgba(${pal.voiceRgb}, 0.12)`);
+      strikeAura.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = strikeAura;
+      ctx.fillRect(0, 450, W, 620);
+
+      // Subtle floating starlight bokeh behind note highway
       for (const f of reelState.snowflakes) {
-        f.y = (f.y + f.vy * dtSec * 0.65) % 1;
-        f.x = (f.x + Math.sin(nowMs / 1200 + f.phase) * 0.01 * dtSec + 1) % 1;
-        ctx.fillStyle = isNight ? `rgba(210, 236, 255, ${f.alpha * 0.65})` : `rgba(255, 255, 255, ${f.alpha * 0.7})`;
+        f.y = (f.y + f.vy * dtSec * 0.45) % 1;
+        f.x = (f.x + Math.sin(nowMs / 1400 + f.phase) * 0.008 * dtSec + 1) % 1;
+        const px = f.x * W;
+        const py = 120 + f.y * (strikeY - 120);
+        ctx.fillStyle = `rgba(226, 224, 255, ${f.alpha * 0.36})`;
+        if (f.r > 2.7) {
+          drawPrismStar(ctx, px, py, f.r * 2.3, f.r * 0.55);
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.arc(px, py, f.r * 0.85, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Keyboard geometry (C2..E6 = 31 white keys across full width)
+      const kbX = 24, kbW = W - 48, kbH = 160;
+      const kbLayout = buildReelKeyboardLayout(36, 88, kbX, strikeY, kbW, kbH);
+      const highwayTop = 186;
+      const highwayH = strikeY - highwayTop;
+
+      // Subtle octave lane guides
+      for (let m = 36; m <= 88; m += 12) {
+        const k = kbLayout.map.get(m);
+        if (!k) continue;
+        ctx.strokeStyle = 'rgba(168, 178, 255, 0.10)';
+        ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.arc(x + f.x * w, y + f.y * h, f.r * 0.85, 0, Math.PI * 2);
+        ctx.moveTo(k.x, highwayTop);
+        ctx.lineTo(k.x, strikeY);
+        ctx.stroke();
+      }
+
+      // Subtle horizontal beat measure lines gliding down the highway
+      const LOOKAHEAD = 64; // 2 bars visible
+      const firstGridTick = Math.ceil(smoothTick / 8) * 8;
+      for (let gt = firstGridTick; gt < smoothTick + LOOKAHEAD; gt += 8) {
+        const dist = gt - smoothTick;
+        const gy = strikeY - (dist / LOOKAHEAD) * highwayH;
+        const isBarLine = (gt % TICKS_PER_BAR) === 0;
+        ctx.strokeStyle = isBarLine ? 'rgba(196, 190, 255, 0.18)' : 'rgba(168, 178, 255, 0.06)';
+        ctx.lineWidth = isBarLine ? 1.5 : 1;
+        ctx.beginPath();
+        ctx.moveTo(kbX, gy);
+        ctx.lineTo(kbX + kbW, gy);
+        ctx.stroke();
+      }
+
+      // Soft aurora wave mist rising just above the keys
+      drawReelAuroraWaves(ctx, kbX, strikeY - 210, kbW, 210, slice, nowMs, pal, 0.65);
+
+      // Falling glossy candy-glass notes + strike flares!
+      const activeKeys = new Map();
+      const prio = { bass: 1, chord: 2, flourish: 3, melody: 4 };
+      const strikes = [];
+      const layerColors = {
+        bass: [pal.mint, '#99F6E4'],
+        chord: [pal.indigo, '#C7D2FE'],
+        flourish: [pal.orchid, '#F3E8FF'],
+        melody: [pal.sakura, '#FCE7F3']
+      };
+
+      const sortedNotes = [...state.notes].sort((a, b) => (prio[a.layer] || 0) - (prio[b.layer] || 0));
+      for (const n of sortedNotes) {
+        if (isLayerMuted(n.layer)) continue;
+        const fm = foldMidiToKeyboard(n.midi, 36, 88);
+        const k = kbLayout.map.get(fm);
+        if (!k) continue;
+        const len = Math.max(1.5, n.len);
+        let dStart = (n.tick - smoothTick + TOTAL_TICKS) % TOTAL_TICKS;
+        if (dStart > TOTAL_TICKS - len) dStart -= TOTAL_TICKS;
+        if (dStart >= LOOKAHEAD || dStart + len <= 0) continue;
+
+        const yBot = Math.min(strikeY, strikeY - (dStart / LOOKAHEAD) * highwayH);
+        const yTop = Math.max(highwayTop, strikeY - ((dStart + len) / LOOKAHEAD) * highwayH);
+        const nh = Math.max(10, yBot - yTop);
+        const padX = k.isBlack ? 1 : 2;
+        const nx = k.x + padX;
+        const nw = Math.max(8, k.w - padX * 2);
+        const [cMain, cTop] = layerColors[n.layer] || layerColors.chord;
+        const isHit = dStart <= 0 && dStart + len > 0;
+
+        ctx.save();
+        const ng = ctx.createLinearGradient(nx, yTop, nx, yBot);
+        ng.addColorStop(0, cMain);
+        ng.addColorStop(1, isHit ? '#FFFFFF' : cTop);
+        ctx.fillStyle = ng;
+        ctx.globalAlpha = isHit ? 1 : (n.layer === 'chord' ? 0.84 : 0.94);
+        ctx.shadowColor = cMain;
+        ctx.shadowBlur = isHit ? 22 : 10;
+        reelRoundRect(ctx, nx, yTop, nw, nh, Math.min(8, nw * 0.45));
+        ctx.fill();
+
+        // Specular left-edge glass highlight
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.46)';
+        reelRoundRect(ctx, nx + 2, yTop + 3, Math.max(2, nw * 0.24), Math.max(4, nh - 6), 2);
+        ctx.fill();
+        ctx.restore();
+
+        if (isHit) {
+          const cur = activeKeys.get(fm);
+          if (!cur || (prio[n.layer] || 0) >= (prio[cur] || 0)) activeKeys.set(fm, n.layer);
+          strikes.push({ cx: k.cx, col: cMain, isLead: n.layer === 'melody' || n.layer === 'flourish' });
+        }
+      }
+
+      // Include live played visual notes on keyboard
+      if (!isPreview || state.playing) {
+        activeVisualNotes.forEach((until, midi) => {
+          if (until > nowMs) {
+            const fm = foldMidiToKeyboard(midi, 36, 88);
+            activeKeys.set(fm, 'melody');
+            const k = kbLayout.map.get(fm);
+            if (k) strikes.push({ cx: k.cx, col: pal.sakura, isLead: true });
+          }
+        });
+      }
+
+      // Luminous strike line & impact flares!
+      const lineGrad = ctx.createLinearGradient(kbX, strikeY, kbX + kbW, strikeY);
+      lineGrad.addColorStop(0, pal.mint);
+      lineGrad.addColorStop(0.35, pal.indigo);
+      lineGrad.addColorStop(0.7, pal.orchid);
+      lineGrad.addColorStop(1, pal.sakura);
+      ctx.save();
+      ctx.strokeStyle = lineGrad;
+      ctx.lineWidth = 3;
+      ctx.shadowColor = pal.orchid;
+      ctx.shadowBlur = 14;
+      ctx.beginPath();
+      ctx.moveTo(kbX, strikeY);
+      ctx.lineTo(kbX + kbW, strikeY);
+      ctx.stroke();
+
+      strikes.forEach(s => {
+        const beamH = s.isLead ? 120 : 68;
+        const bg = ctx.createLinearGradient(s.cx, strikeY, s.cx, strikeY - beamH);
+        bg.addColorStop(0, s.col);
+        bg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = bg;
+        ctx.globalAlpha = s.isLead ? 0.50 : 0.28;
+        ctx.fillRect(s.cx - 8, strikeY - beamH, 16, beamH);
+
+        ctx.globalAlpha = 0.95;
+        ctx.fillStyle = '#FFFFFF';
+        drawPrismStar(ctx, s.cx, strikeY, s.isLead ? 13 : 8, s.isLead ? 3.5 : 2.2);
+        ctx.fill();
+      });
+      ctx.restore();
+
+      // Top fade mask so notes emerge softly below header
+      const topFade = ctx.createLinearGradient(0, 120, 0, 236);
+      topFade.addColorStop(0, '#0D0B1A');
+      topFade.addColorStop(0.6, 'rgba(13, 11, 26, 0.72)');
+      topFade.addColorStop(1, 'rgba(13, 11, 26, 0)');
+      ctx.fillStyle = topFade;
+      ctx.fillRect(0, 120, W, 116);
+
+      // Sculpted Porcelain Piano Keyboard
+      drawReelPianoKeyboard(ctx, kbLayout, activeKeys, pal, false);
+
+      // Floating Obsidian Glass Header & Center Chord Banner
+      drawReelHeaderPill(ctx, W, pal, nowMs, isPreview, true);
+
+      // Clean floating Chord + Track Pill below header (y = 122..182)
+      const pillW = W - 64;
+      ctx.save();
+      ctx.fillStyle = 'rgba(20, 18, 38, 0.62)';
+      ctx.strokeStyle = isSpicy ? 'rgba(192, 132, 252, 0.36)' : 'rgba(165, 180, 252, 0.24)';
+      ctx.lineWidth = 1.2;
+      reelRoundRect(ctx, 32, 122, pillW, 56, 18);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 21px "Outfit", "Plus Jakarta Sans", ui-sans-serif, sans-serif';
+      ctx.fillText(getReelTrackTitle(), 52, 150);
+
+      // Chord badge on right side of banner
+      const badgeTxt = `${chordName} · ${chordMood}`;
+      ctx.font = '800 15px "JetBrains Mono", ui-monospace, monospace';
+      const bw = ctx.measureText(badgeTxt).width + 26;
+      ctx.fillStyle = isSpicy ? 'rgba(192, 132, 252, 0.26)' : 'rgba(129, 140, 248, 0.24)';
+      reelRoundRect(ctx, W - 46 - bw, 134, bw, 32, 16);
+      ctx.fill();
+      ctx.fillStyle = isSpicy ? '#F3E8FF' : '#E0E7FF';
+      ctx.textAlign = 'center';
+      ctx.fillText(badgeTxt, W - 46 - bw * 0.5, 150.5);
+      ctx.restore();
+
+      // 8-Bar phrase dots just below keyboard (y = 1118)
+      const dotY = 1118;
+      for (let b = 0; b < NUM_BARS; b++) {
+        const dx = W * 0.5 + (b - 3.5) * 26;
+        const isAct = b === barIdx;
+        ctx.fillStyle = isAct ? pal.sakura : 'rgba(180, 186, 255, 0.26)';
+        reelRoundRect(ctx, dx - (isAct ? 9 : 4), dotY - 3, isAct ? 18 : 8, 6, 3);
         ctx.fill();
       }
 
-      const scrim = ctx.createLinearGradient(x, y + h - 92, x, y + h);
-      scrim.addColorStop(0, 'rgba(15, 24, 38, 0)');
-      scrim.addColorStop(1, 'rgba(15, 24, 38, 0.62)');
-      ctx.fillStyle = scrim;
-      ctx.fillRect(x, y + h - 92, w, 92);
-      ctx.fillStyle = 'rgba(232, 242, 255, 0.86)';
-      ctx.font = '700 12px ui-monospace, monospace';
-      ctx.textAlign = 'left';
-      ctx.fillText(getReelHeroCaption('GLASS ORB'), x + 16, y + h - 44);
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = '800 22px ui-sans-serif, system-ui, sans-serif';
-      ctx.fillText(chordLabel, x + 16, y + h - 18);
+      drawReelFooter(ctx, W, 1148, frac, pal, true);
+    }
 
+    function drawReelPhotoMode(ctx, W, H, pal, meta) {
+      const { slice, avgEnergy, smoothTick, barIdx, beat, chordName, chordMood, chordRoman, isSpicy, nowMs, dtSec, frac, isPreview } = meta;
+
+      if (reelState.photoImg) {
+        const img = reelState.photoImg;
+        const zoom = 1 + avgEnergy * 0.035;
+        const scale = Math.max(W / img.width, H / img.height) * zoom;
+        const dw = img.width * scale;
+        const dh = img.height * scale;
+        ctx.drawImage(img, (W - dw) * 0.5, (H - dh) * 0.5, dw, dh);
+        const tint = ctx.createLinearGradient(0, 0, 0, H);
+        tint.addColorStop(0, 'rgba(14, 12, 28, 0.36)');
+        tint.addColorStop(0.5, `rgba(${pal.voiceRgb}, 0.12)`);
+        tint.addColorStop(1, 'rgba(10, 8, 22, 0.72)');
+        ctx.fillStyle = tint;
+        ctx.fillRect(0, 0, W, H);
+      } else {
+        // Generative iridescent Porcelain / Midnight mesh backdrop when no photo chosen yet
+        const bgG = ctx.createLinearGradient(0, 0, W, H);
+        if (pal.isNight) {
+          bgG.addColorStop(0, '#171232');
+          bgG.addColorStop(0.45, '#2A1948');
+          bgG.addColorStop(1, '#101428');
+        } else {
+          bgG.addColorStop(0, '#E8E3FA');
+          bgG.addColorStop(0.45, '#F5E4F4');
+          bgG.addColorStop(1, '#DCE8FA');
+        }
+        ctx.fillStyle = bgG;
+        ctx.fillRect(0, 0, W, H);
+
+        // Soft floating iridescent glass orbs
+        const orbs = [
+          { x: 0.22, y: 0.26, r: 220, col: `rgba(${pal.voiceRgb}, ${pal.isNight ? 0.36 : 0.28})` },
+          { x: 0.78, y: 0.34, r: 240, col: `rgba(236, 72, 153, ${pal.isNight ? 0.28 : 0.22})` },
+          { x: 0.48, y: 0.56, r: 260, col: `rgba(20, 184, 166, ${pal.isNight ? 0.22 : 0.18})` }
+        ];
+        orbs.forEach((o, idx) => {
+          const ox = W * o.x + Math.sin(nowMs / 1700 + idx * 2) * 28;
+          const oy = H * o.y + Math.cos(nowMs / 1900 + idx * 1.5) * 22;
+          const og = ctx.createRadialGradient(ox, oy, 10, ox, oy, o.r + avgEnergy * 45);
+          og.addColorStop(0, o.col);
+          og.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = og;
+          ctx.fillRect(0, 0, W, H);
+        });
+
+        // Sculpted prism crystal centerpiece in upper sky
+        const ccx = W * 0.5, ccy = 415;
+        ctx.save();
+        ctx.fillStyle = pal.isNight ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.62)';
+        ctx.strokeStyle = pal.isNight ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.92)';
+        ctx.lineWidth = 2.5;
+        drawPrismStar(ctx, ccx, ccy, 128 + avgEnergy * 24, 34 + avgEnergy * 8);
+        ctx.fill();
+        ctx.stroke();
+        if (isPreview) {
+          ctx.fillStyle = pal.isNight ? 'rgba(244,242,255,0.78)' : 'rgba(30,24,60,0.66)';
+          ctx.font = '700 15px "JetBrains Mono", ui-monospace, monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('TAP PHOTO TO UPLOAD COVER', ccx, ccy + 168);
+        }
+        ctx.restore();
+      }
+
+      // Drifting prism sparkles
+      for (const f of reelState.snowflakes) {
+        f.y = (f.y + f.vy * dtSec * 0.45) % 1;
+        f.x = (f.x + Math.sin(nowMs / 1300 + f.phase) * 0.01 * dtSec + 1) % 1;
+        ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha * 0.55})`;
+        ctx.beginPath();
+        ctx.arc(f.x * W, f.y * H * 0.65, f.r * 0.85, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const useDarkChrome = !!(reelState.photoImg || pal.isNight);
+      drawReelHeaderPill(ctx, W, pal, nowMs, isPreview, useDarkChrome);
+
+      // Floating Frosted Glass Player Card at lower half (y = 720..1186)
+      const cx = 32, cy = 720, cw = W - 64, ch = 466;
+      ctx.save();
+      ctx.shadowColor = 'rgba(10, 8, 28, 0.34)';
+      ctx.shadowBlur = 32;
+      ctx.shadowOffsetY = 14;
+      reelRoundRect(ctx, cx, cy, cw, ch, 28);
+      ctx.fillStyle = useDarkChrome ? 'rgba(20, 18, 38, 0.84)' : 'rgba(255, 255, 255, 0.88)';
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
+      ctx.strokeStyle = useDarkChrome ? 'rgba(210, 206, 255, 0.24)' : 'rgba(255, 255, 255, 0.95)';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      // Card Header: Track title + Handle + Glowing Chord Pill
+      const inkMain = useDarkChrome ? '#F4F2FF' : pal.ink;
+      const inkSub = useDarkChrome ? 'rgba(200, 194, 236, 0.78)' : pal.muted;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = inkMain;
+      ctx.font = '800 28px "Outfit", "Plus Jakarta Sans", ui-sans-serif, sans-serif';
+      ctx.fillText(getReelTrackTitle(), cx + 28, cy + 48);
+
+      const cv = (CHORD_VOICES[state.chordVoice] || CHORD_VOICES.grand).label;
+      const lv = (LEAD_VOICES[state.leadVoice] || LEAD_VOICES.grand).label;
+      ctx.fillStyle = inkSub;
+      ctx.font = '700 13px "JetBrains Mono", ui-monospace, monospace';
+      ctx.fillText(`${reelState.handle || 'MIRAGE'} · ${cv} + ${lv} · BAR ${barIdx + 1}.${beat}`, cx + 28, cy + 80);
+
+      // Right Chord Hero Pill
+      const pillW = 142, pillH = 62, pillX = cx + cw - pillW - 26, pillY = cy + 30;
+      const pg = ctx.createLinearGradient(pillX, pillY, pillX + pillW, pillY + pillH);
+      pg.addColorStop(0, isSpicy ? pal.orchid : pal.indigo);
+      pg.addColorStop(1, pal.sakura);
+      ctx.fillStyle = pg;
+      reelRoundRect(ctx, pillX, pillY, pillW, pillH, 18);
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.textAlign = 'center';
+      ctx.font = '800 24px "Outfit", "Plus Jakarta Sans", ui-sans-serif, sans-serif';
+      ctx.fillText(chordName, pillX + pillW * 0.5, pillY + 24);
+      ctx.font = '700 11px "JetBrains Mono", ui-monospace, monospace';
+      ctx.fillStyle = 'rgba(255,255,255,0.88)';
+      ctx.fillText(`${chordMood} · ${chordRoman}`, pillX + pillW * 0.5, pillY + 46);
+
+      // 32-Bar Capsule Equalizer inside glass card
+      drawReelCapsuleEQ(ctx, cx + 28, cy + 118, cw - 56, 114, slice, pal, true);
+
+      // Compact Inlaid Dark-Glass OLED 8-bar piano strip
+      const stripX = cx + 24, stripY = cy + 256, stripW = cw - 48, stripH = 136;
+      ctx.save();
+      reelRoundRect(ctx, stripX, stripY, stripW, stripH, 18);
+      ctx.fillStyle = '#100D20';
+      ctx.fill();
+      ctx.clip();
+      drawReelOledPianoRoll(ctx, stripX, stripY, stripW, stripH, smoothTick, barIdx, pal, true);
+      ctx.restore();
+      reelRoundRect(ctx, stripX, stripY, stripW, stripH, 18);
+      ctx.strokeStyle = 'rgba(180, 186, 255, 0.22)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      // Progress bar inside bottom of glass card
+      const barX = cx + 28, barY = cy + 418, barW = cw - 56;
+      ctx.fillStyle = useDarkChrome ? 'rgba(255,255,255,0.16)' : pal.line;
+      reelRoundRect(ctx, barX, barY, barW, 6, 3);
+      ctx.fill();
+      const barGrad = ctx.createLinearGradient(barX, barY, barX + barW, barY);
+      barGrad.addColorStop(0, pal.indigo);
+      barGrad.addColorStop(0.55, pal.orchid);
+      barGrad.addColorStop(1, pal.sakura);
+      ctx.fillStyle = barGrad;
+      reelRoundRect(ctx, barX, barY, Math.max(8, barW * frac), 6, 3);
+      ctx.fill();
+
+      ctx.fillStyle = inkSub;
+      ctx.font = '700 12px "JetBrains Mono", ui-monospace, monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(`✦ MIRAGE · ${NOTE_NAMES[state.keyRoot]} MAJ · ${state.bpm} BPM`, barX, barY + 24);
+      ctx.textAlign = 'right';
+      ctx.fillText(SCENES[state.scene]?.label || 'CHOP', barX + barW, barY + 24);
       ctx.restore();
     }
 
@@ -6146,91 +6915,44 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
       if (!ctx) return;
       const W = 720, H = 1280;
       const isNight = state.theme === 'night';
-      const bg = isNight ? '#11161E' : '#E6EAEF';
-      const panel = isNight ? '#181F29' : '#F6F8FA';
-      const panelAlt = isNight ? '#0E1522' : '#132136';
-      const ink = isNight ? '#ECF1F7' : '#1B2430';
-      const muted = isNight ? '#8E9DB0' : '#5C6B7D';
-      const line = isNight ? '#2B3546' : '#CFD6E0';
-      const accent = isNight ? '#68A4DC' : '#45729D';
-      const spice = isNight ? '#B58AD1' : '#885C9E';
-      const recRed = isNight ? '#F05A5A' : '#D94545';
+      const lv = LEAD_VOICES[state.leadVoice] || LEAD_VOICES.grand;
+      const pal = {
+        isNight,
+        bg: isNight ? '#0D0C17' : '#F2EFF8',
+        cardBg: isNight ? '#1A182B' : '#FFFFFF',
+        cardBorder: isNight ? 'rgba(154, 144, 206, 0.24)' : 'rgba(108, 96, 150, 0.18)',
+        line: isNight ? 'rgba(154, 144, 206, 0.20)' : 'rgba(108, 96, 150, 0.16)',
+        ink: isNight ? '#F4F2FF' : '#161224',
+        muted: isNight ? '#938BB2' : '#6E6887',
+        indigo: isNight ? '#818CF8' : '#6366F1',
+        orchid: isNight ? '#C084FC' : '#A855F7',
+        sakura: isNight ? '#F472B6' : '#EC4899',
+        mint: isNight ? '#2DD4BF' : '#14B8A6',
+        rec: isNight ? '#FB7185' : '#F43F5E',
+        voiceCol: lv.color || (isNight ? '#818CF8' : '#6366F1'),
+        voiceRgb: lv.rgb || (isNight ? '129, 140, 248' : '99, 102, 241')
+      };
 
-      const tick = state.playTick;
-      const barIdx = Math.floor(tick / TICKS_PER_BAR);
-      const beat = Math.floor((tick % TICKS_PER_BAR) / 8) + 1;
-      const activeChordId = getChordAtTick(tick);
-      const activeChordName = chordDisplayName(activeChordId, state.keyRoot);
-      const isSpicy = !!(CHORD_BY_ID[activeChordId] && CHORD_BY_ID[activeChordId].spicy);
-      const sceneLabel = SCENES[state.scene]?.label || 'CHOP';
       const nowMs = performance.now();
-      const dtSec = isPreview ? 0.032 : Math.min(0.08, Math.max(0.008, (nowMs - (reelState.lastFrameMs || nowMs)) / 1000));
+      const dtSec = isPreview ? 0.036 : Math.min(0.08, Math.max(0.008, (nowMs - (reelState.lastFrameMs || nowMs)) / 1000));
       if (!isPreview) reelState.lastFrameMs = nowMs;
+
+      const smoothTick = getSmoothReelTick(nowMs, isPreview);
+      const tickInt = Math.floor(smoothTick) % TOTAL_TICKS;
+      const barIdx = Math.floor(tickInt / TICKS_PER_BAR);
+      const beat = Math.floor((tickInt % TICKS_PER_BAR) / 8) + 1;
+      const activeChordId = getChordAtTick(tickInt);
+      const chordDef = CHORD_BY_ID[activeChordId] || CHORD_DEFS[0];
+      const chordName = chordDisplayName(activeChordId, state.keyRoot);
+      const chordMood = chordDef.mood || 'Dreamy';
+      const chordRoman = chordDef.roman || 'IVM9';
+      const isSpicy = !!chordDef.spicy;
 
       const tapeLive = !!(state.modTape || state.activeFx.tape);
       const stutLive = !!(state.modStutter || state.activeFx.stut32 || state.activeFx.stut16);
       const radioLive = !!state.activeFx.filter;
 
-      ctx.save();
-      if (targetW !== W || targetH !== H) {
-        ctx.scale(targetW / W, targetH / H);
-      }
-
-      // Background canvas
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, W, H);
-
-      ctx.save();
-      if (tapeLive) {
-        const jx = (Math.sin(nowMs / 29) * 3.5);
-        const jy = (Math.cos(nowMs / 23) * 2.5);
-        ctx.translate(jx, jy);
-      }
-
-      // Outer editorial hairline frame
-      const pad = 28;
-      ctx.strokeStyle = line;
-      ctx.lineWidth = 2;
-      ctx.strokeRect(pad, pad, W - pad * 2, H - pad * 2);
-
-      // Header strip (y = 28..90)
-      ctx.fillStyle = panel;
-      ctx.fillRect(pad + 16, pad + 12, W - (pad + 16) * 2, 50);
-      ctx.strokeStyle = line;
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(pad + 16, pad + 12, W - (pad + 16) * 2, 50);
-
-      ctx.fillStyle = ink;
-      ctx.font = '800 24px ui-sans-serif, system-ui, sans-serif';
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('M I R A G E', pad + 32, pad + 37);
-
-      ctx.fillStyle = muted;
-      ctx.font = '700 14px ui-monospace, monospace';
-      ctx.fillText(`${NOTE_NAMES[state.keyRoot]} MAJ · ${state.bpm} BPM · ${sceneLabel}`, pad + 196, pad + 37);
-
-      // Pulsing REC indicator (or LIVE PREVIEW badge) top right
-      if (isPreview && !reelState.recording) {
-        ctx.fillStyle = accent;
-        ctx.font = '700 13px ui-monospace, monospace';
-        ctx.textAlign = 'right';
-        ctx.fillText(reelState.arc === 'drop' ? 'AUTO DROP' : `${reelState.arc} BAR`, W - pad - 34, pad + 37);
-      } else {
-        const pulse = 0.45 + 0.55 * Math.sin(nowMs / 170);
-        ctx.fillStyle = recRed;
-        ctx.globalAlpha = pulse;
-        ctx.beginPath();
-        ctx.arc(W - pad - 86, pad + 37, 6.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.globalAlpha = 1;
-        ctx.fillStyle = ink;
-        ctx.font = '700 15px ui-monospace, monospace';
-        ctx.textAlign = 'right';
-        ctx.fillText('REC', W - pad - 34, pad + 37);
-      }
-
-      // Pull live FFT energy (48 bins)
+      // Live FFT energy (48 bins) with smooth preview pulse when idle
       const bins = 48;
       const slice = new Uint8Array(bins);
       let avgEnergy = 0;
@@ -6243,320 +6965,49 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
         }
         avgEnergy = avgEnergy / (bins * 255);
       } else if (isPreview) {
+        const beatPulse = Math.pow(1 - ((smoothTick % 8) / 8), 2.2);
         for (let i = 0; i < bins; i++) {
-          const wave = Math.sin(nowMs * 0.002 + i * 0.28) * 0.5 + 0.5;
-          slice[i] = Math.round((18 + wave * 68) * Math.exp(-i / 36));
+          const wave = Math.sin(nowMs * 0.0032 + i * 0.31) * 0.5 + 0.5;
+          const v = (28 + wave * 96 + beatPulse * 68) * Math.exp(-i / 34);
+          slice[i] = Math.min(255, Math.round(v));
+          avgEnergy += slice[i];
         }
-        avgEnergy = 0.24;
-      }
-      if (!isPreview) {
-        reelState.specTrail.push(slice);
-        if (reelState.specTrail.length > 140) reelState.specTrail.shift();
+        avgEnergy = avgEnergy / (bins * 255);
       }
 
-      // Upper Split (y = 104..664, h = 560)
-      const topY = 104;
-      const topH = 560;
-
-      // Left Hero Art Card (x = 44, w = 398, h = 560)
-      const artX = 44;
-      const artW = 398;
-      if (reelState.style === 'photo' && reelState.photoImg) {
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(artX, topY, artW, topH);
-        ctx.clip();
-        const img = reelState.photoImg;
-        const scale = Math.max(artW / img.width, topH / img.height);
-        const dw = img.width * scale;
-        const dh = img.height * scale;
-        ctx.drawImage(img, artX + (artW - dw) / 2, topY + (topH - dh) / 2, dw, dh);
-        ctx.fillStyle = isNight ? 'rgba(18, 30, 48, 0.24)' : 'rgba(69, 114, 157, 0.14)';
-        ctx.fillRect(artX, topY, artW, topH);
-        const scrim = ctx.createLinearGradient(artX, topY + topH - 92, artX, topY + topH);
-        scrim.addColorStop(0, 'rgba(10, 16, 28, 0)');
-        scrim.addColorStop(1, 'rgba(10, 16, 28, 0.72)');
-        ctx.fillStyle = scrim;
-        ctx.fillRect(artX, topY + topH - 92, artW, 92);
-        ctx.fillStyle = 'rgba(232, 242, 255, 0.84)';
-        ctx.font = '700 12px ui-monospace, monospace';
-        ctx.textAlign = 'left';
-        ctx.fillText(getReelHeroCaption('MIRAGE STUDIO'), artX + 16, topY + topH - 44);
-        ctx.fillStyle = '#FFFFFF';
-        ctx.font = '800 22px ui-sans-serif, system-ui, sans-serif';
-        ctx.fillText(activeChordName, artX + 16, topY + topH - 18);
-        ctx.restore();
-      } else if (reelState.style === 'orb') {
-        drawGlassOrbArt(ctx, artX, topY, artW, topH, dtSec, nowMs, avgEnergy, isNight, activeChordName);
-      } else {
-        drawSnowStreetArt(ctx, artX, topY, artW, topH, dtSec, nowMs, avgEnergy, isNight, activeChordName);
-      }
-      ctx.strokeStyle = line;
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(artX, topY, artW, topH);
-
-      // Right Stacked Column (x = 456, w = 220)
-      const rightX = 456;
-      const rightW = 220;
-
-      // Top-Right Reactive Orb Panel (y = 104, h = 264)
-      const orbH = 264;
-      ctx.fillStyle = panel;
-      ctx.fillRect(rightX, topY, rightW, orbH);
-      ctx.strokeStyle = line;
-      ctx.strokeRect(rightX, topY, rightW, orbH);
-
-      const cx = rightX + rightW / 2;
-      const cy = topY + orbH / 2 + 4;
-      const baseR = 54 + avgEnergy * 14;
-      const orbColor = isSpicy ? spice : accent;
-
-      const halo = ctx.createRadialGradient(cx, cy, 8, cx, cy, baseR + 46);
-      halo.addColorStop(0, isSpicy ? 'rgba(181, 138, 209, 0.34)' : (isNight ? 'rgba(104,164,220,0.34)' : 'rgba(69,114,157,0.22)'));
-      halo.addColorStop(1, 'rgba(69,114,157,0)');
-      ctx.fillStyle = halo;
-      ctx.beginPath();
-      ctx.arc(cx, cy, baseR + 46, 0, Math.PI * 2);
-      ctx.fill();
-
-      for (let i = 0; i < bins; i++) {
-        const angle = (i / bins) * Math.PI * 2 - Math.PI / 2;
-        const mirrorIdx = i < bins / 2 ? Math.min(bins - 1, i * 2) : Math.min(bins - 1, (bins - 1 - i) * 2);
-        const mag = (slice[mirrorIdx] / 255) * 34;
-        const r0 = baseR;
-        const r1 = baseR + 4 + mag;
-        ctx.strokeStyle = orbColor;
-        ctx.globalAlpha = 0.25 + (slice[mirrorIdx] / 255) * 0.75;
-        ctx.lineWidth = 2.6;
-        ctx.beginPath();
-        ctx.moveTo(cx + Math.cos(angle) * r0, cy + Math.sin(angle) * r0);
-        ctx.lineTo(cx + Math.cos(angle) * r1, cy + Math.sin(angle) * r1);
-        ctx.stroke();
-      }
-      ctx.globalAlpha = 1;
-
-      ctx.strokeStyle = line;
-      ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.arc(cx, cy, baseR - 8, 0, Math.PI * 2); ctx.stroke();
-      ctx.strokeStyle = orbColor;
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(cx, cy, baseR, 0, Math.PI * 2); ctx.stroke();
-
-      ctx.fillStyle = ink;
-      const chordFontSize = activeChordName.length >= 6 ? 21 : (activeChordName.length >= 5 ? 24 : 28);
-      ctx.font = `800 ${chordFontSize}px ui-sans-serif, system-ui, sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.fillText(activeChordName, cx, cy - 6);
-      ctx.fillStyle = muted;
-      ctx.font = '700 12px ui-monospace, monospace';
-      ctx.fillText(`BAR ${barIdx + 1}.${beat}`, cx, cy + 19);
-
-      ctx.fillStyle = muted;
-      ctx.font = '700 10px ui-monospace, monospace';
-      ctx.textAlign = 'left';
-      ctx.fillText(isSpicy ? 'SPICY CHORD' : 'RADIAL FFT', rightX + 10, topY + 14);
-
-      // Mid-Right Live MIDI Event Log (y = 382, h = 282)
-      const logY = 382;
-      const logH = 282;
-      ctx.fillStyle = panel;
-      ctx.fillRect(rightX, logY, rightW, logH);
-      ctx.strokeStyle = line;
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(rightX, logY, rightW, logH);
-
-      ctx.fillStyle = muted;
-      ctx.font = '700 11px ui-monospace, monospace';
-      ctx.textAlign = 'left';
-      ctx.fillText('NO.  NOTE', rightX + 12, logY + 18);
-      ctx.textAlign = 'right';
-      ctx.fillText('VEL', rightX + rightW - 12, logY + 18);
-      ctx.strokeStyle = line;
-      ctx.beginPath(); ctx.moveTo(rightX + 10, logY + 30); ctx.lineTo(rightX + rightW - 10, logY + 30); ctx.stroke();
-
-      const rows = state.midiLog.slice(0, 8);
-      ctx.font = '700 14px ui-monospace, monospace';
-      rows.forEach((r, idx) => {
-        const ry = logY + 51 + idx * 25;
-        if (idx === 0) {
-          ctx.fillStyle = isNight ? 'rgba(104, 164, 220, 0.14)' : 'rgba(69, 114, 157, 0.11)';
-          ctx.fillRect(rightX + 6, ry - 11, rightW - 12, 22);
-        }
-        ctx.textAlign = 'left';
-        ctx.fillStyle = muted;
-        ctx.fillText(String(r.no), rightX + 12, ry);
-        ctx.fillStyle = ink;
-        ctx.fillText(String(r.note), rightX + 62, ry);
-        ctx.textAlign = 'right';
-        ctx.fillStyle = idx === 0 ? orbColor : accent;
-        ctx.fillText(String(r.vel), rightX + rightW - 12, ry);
-      });
-
-      ctx.strokeStyle = line;
-      ctx.beginPath(); ctx.moveTo(rightX + 10, logY + logH - 28); ctx.lineTo(rightX + rightW - 10, logY + logH - 28); ctx.stroke();
-      ctx.fillStyle = muted;
-      ctx.font = '700 10px ui-monospace, monospace';
-      ctx.textAlign = 'left';
-      ctx.fillText(`NOTES: ${state.notes.length}`, rightX + 12, logY + logH - 13);
-      ctx.textAlign = 'right';
-      ctx.fillStyle = state.drumMode === 'off' ? muted : accent;
-      ctx.fillText(`DRUM: ${state.drumMode.toUpperCase()}`, rightX + rightW - 12, logY + logH - 13);
-
-      // Bottom Split (y = 680..1180, h = 500 — leaves safe bottom margin above TikTok/IG UI overlays)
-      const botY = 680;
-      const botH = 500;
-
-      // Bottom-Left Wide 8-Bar Piano Roll (x = 44, w = 476, h = 500)
-      const rollX = 44;
-      const rollW = 476;
-      ctx.fillStyle = panel;
-      ctx.fillRect(rollX, botY, rollW, botH);
-      ctx.strokeStyle = line;
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(rollX, botY, rollW, botH);
-
-      const kbW = 22;
-      const headH = 30;
-      const gridX = rollX + kbW;
-      const gridY = botY + headH;
-      const gridW = rollW - kbW;
-      const gridH = botH - headH;
-      const minM = 36, maxM = 96, range = maxM - minM;
-
-      for (let m = minM; m <= maxM; m++) {
-        const ky = gridY + ((maxM - m) / range) * gridH;
-        const kh = Math.max(4, gridH / range);
-        const isBlack = [1, 3, 6, 8, 10].includes(m % 12);
-        const isLit = (activeVisualNotes.get(m) || 0) > nowMs;
-        ctx.fillStyle = isLit ? accent : (isBlack ? muted : panel);
-        ctx.globalAlpha = isLit ? 1 : (isBlack ? 0.45 : 1);
-        ctx.fillRect(rollX + 1, ky, isBlack ? kbW * 0.65 : kbW - 2, kh);
-      }
-      ctx.globalAlpha = 1;
-
-      ctx.strokeStyle = line;
-      ctx.lineWidth = 0.6;
-      for (let m = 48; m <= 84; m += 12) {
-        const oy = gridY + ((maxM - m) / range) * gridH;
-        ctx.beginPath(); ctx.moveTo(gridX, oy); ctx.lineTo(rollX + rollW, oy); ctx.stroke();
-      }
-
-      ctx.textAlign = 'left';
-      for (let b = 0; b < NUM_BARS; b++) {
-        const bx = gridX + (b / NUM_BARS) * gridW;
-        const bw = gridW / NUM_BARS;
-        if (b === barIdx) {
-          ctx.fillStyle = isNight ? 'rgba(104,164,220,0.09)' : 'rgba(69,114,157,0.08)';
-          ctx.fillRect(bx, gridY, bw, gridH);
-        }
-        ctx.strokeStyle = line;
-        ctx.lineWidth = b === 4 ? 1.8 : 1;
-        ctx.beginPath(); ctx.moveTo(bx, botY); ctx.lineTo(bx, botY + botH); ctx.stroke();
-        ctx.fillStyle = b === barIdx ? accent : muted;
-        ctx.font = '700 10px ui-monospace, monospace';
-        const cShort = chordDisplayName(state.prog[b % state.prog.length], state.keyRoot);
-        ctx.fillText(`${b + 1} ${cShort.length > 5 ? cShort.slice(0, 5) : cShort}`, bx + 4, botY + 15);
-      }
-      ctx.strokeStyle = line;
-      ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(rollX, gridY); ctx.lineTo(rollX + rollW, gridY); ctx.stroke();
-
-      // MIDI Notes with accurate sustained hit highlighting and layer colors
-      for (const n of state.notes) {
-        if (n.midi < minM || n.midi > maxM) continue;
-        const nx = gridX + (n.tick / TOTAL_TICKS) * gridW;
-        const nw = Math.max(4, (n.len / TOTAL_TICKS) * gridW);
-        const ny = gridY + ((maxM - n.midi) / range) * gridH;
-        const nh = Math.max(5.5, gridH / range + 0.8);
-        const isMuted = isLayerMuted(n.layer);
-        const isCurrent = !isMuted && state.playing && n.tick <= tick && tick < n.tick + Math.max(2, n.len);
-        if (isCurrent) {
-          ctx.fillStyle = n.layer === 'melody' ? (isNight ? '#FFFFFF' : '#111827') : (n.layer === 'flourish' ? spice : ink);
-          ctx.globalAlpha = 1;
-          ctx.fillRect(nx, ny, nw, nh);
-          if (n.layer === 'melody' || n.layer === 'flourish') {
-            ctx.fillStyle = n.layer === 'flourish' ? 'rgba(181, 138, 209, 0.38)' : 'rgba(128, 198, 255, 0.42)';
-            ctx.fillRect(nx - 2, ny - 2, nw + 4, nh + 4);
-          }
-        } else {
-          ctx.fillStyle = n.layer === 'bass'
-            ? (isNight ? '#5C8FBE' : '#325A82')
-            : (n.layer === 'flourish' ? spice : (n.layer === 'melody' ? ink : accent));
-          const baseAlpha = n.layer === 'chord' ? 0.36 : (0.34 + n.vel * 0.62);
-          ctx.globalAlpha = isMuted ? 0.12 : baseAlpha;
-          ctx.fillRect(nx, ny, nw, nh);
-        }
-      }
-      ctx.globalAlpha = 1;
-
-      // Playhead
-      const px = gridX + (tick / TOTAL_TICKS) * gridW;
-      ctx.strokeStyle = ink;
-      ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.moveTo(px, gridY); ctx.lineTo(px, botY + botH); ctx.stroke();
-
-      // Bottom-Right Tall Vertical Spectrogram Waterfall (x = 532, w = 144, h = 500)
-      const specX = 532;
-      const specW = 144;
-      ctx.fillStyle = panelAlt;
-      ctx.fillRect(specX, botY, specW, botH);
-      ctx.strokeStyle = line;
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(specX, botY, specW, botH);
-
-      const maxRows = 140;
-      const rowH = botH / maxRows;
-      const binW = specW / bins;
-      const trailToDraw = reelState.specTrail.length ? reelState.specTrail : (isPreview ? [slice, slice, slice, slice, slice, slice] : []);
-      for (let r = 0; r < trailToDraw.length; r++) {
-        const row = trailToDraw[r];
-        const sy = botY + r * rowH;
-        for (let b = 0; b < bins; b++) {
-          const v = row[b] / 255;
-          if (v < 0.05) continue;
-          const sx = specX + b * binW;
-          if (v > 0.72) {
-            ctx.fillStyle = `rgba(235, 247, 255, ${0.55 + v * 0.45})`;
-          } else if (v > 0.36) {
-            ctx.fillStyle = `rgba(110, 178, 242, ${0.28 + v * 0.72})`;
-          } else {
-            ctx.fillStyle = `rgba(54, 108, 172, ${0.20 + v * 0.72})`;
-          }
-          ctx.fillRect(sx, sy, binW + 0.8, rowH + 1.0);
-        }
-      }
-      ctx.fillStyle = 'rgba(11, 18, 30, 0.76)';
-      ctx.fillRect(specX + 4, botY + 4, 70, 18);
-      ctx.fillStyle = 'rgba(226, 240, 255, 0.92)';
-      ctx.font = '700 10px ui-monospace, monospace';
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('SPEC // C5', specX + 9, botY + 13);
-
-      // Bottom Progress Hairline (y = 1194, safely above TikTok/IG overlays)
-      const progY = 1194;
       const frac = isPreview
-        ? (tick / TOTAL_TICKS)
+        ? (smoothTick / TOTAL_TICKS)
         : Math.max(0, Math.min(1, (nowMs - reelState.startTimeMs) / Math.max(1, reelState.targetDurationMs)));
-      ctx.fillStyle = line;
-      ctx.fillRect(44, progY, W - 88, 6);
-      ctx.fillStyle = accent;
-      ctx.fillRect(44, progY, (W - 88) * frac, 6);
 
-      if (reelState.handle) {
-        ctx.fillStyle = muted;
-        ctx.font = '700 12px ui-monospace, monospace';
-        ctx.textAlign = 'right';
-        ctx.fillText(reelState.handle, W - 44, progY + 24);
+      const meta = {
+        slice, avgEnergy, smoothTick, barIdx, beat,
+        chordName, chordMood, chordRoman, isSpicy,
+        nowMs, dtSec, frac, isPreview
+      };
+
+      ctx.save();
+      if (targetW !== W || targetH !== H) {
+        ctx.scale(targetW / W, targetH / H);
       }
-      ctx.fillStyle = muted;
-      ctx.font = '700 11px ui-monospace, monospace';
-      ctx.textAlign = 'left';
-      ctx.fillText('MADE WITH MIRAGE STUDIO', 44, progY + 24);
 
+      ctx.save();
+      if (tapeLive) {
+        ctx.translate(Math.sin(nowMs / 29) * 3.5, Math.cos(nowMs / 23) * 2.5);
+      }
+
+      const mode = reelState.style === 'falling' ? 'falling'
+        : (reelState.style === 'photo' ? 'photo' : 'prism');
+
+      if (mode === 'falling') {
+        drawReelFallingMode(ctx, W, H, pal, meta);
+      } else if (mode === 'photo') {
+        drawReelPhotoMode(ctx, W, H, pal, meta);
+      } else {
+        drawReelPrismMode(ctx, W, H, pal, meta);
+      }
       ctx.restore();
 
-      // Live FX Overlays
+      // Live Porcelain Prism FX Overlays
       const fxTags = [];
       if (stutLive) {
         fxTags.push('GLITCH // STUT');
@@ -6574,37 +7025,37 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
             const bandH = 18 + Math.floor(((Math.cos(nowMs * 0.023 + i * 1.47) + 1) * 0.5) * 44);
             const shift = Math.round(Math.sin(nowMs * 0.09 + i * 1.7) * 14);
             ctx.drawImage(reelState.fxCanvas, 0, bandY, W, bandH, shift, bandY, W, bandH);
-            ctx.fillStyle = i % 2 === 0 ? 'rgba(104, 184, 248, 0.14)' : 'rgba(240, 90, 90, 0.10)';
-            ctx.fillRect(0, bandY, W, 2);
+            ctx.fillStyle = i % 2 === 0 ? 'rgba(129, 140, 248, 0.24)' : 'rgba(244, 114, 182, 0.22)';
+            ctx.fillRect(0, bandY, W, 2.5);
           }
         }
       }
       if (tapeLive) {
         fxTags.push('TAPE DIP');
-        ctx.fillStyle = 'rgba(72, 108, 152, 0.18)';
+        ctx.fillStyle = 'rgba(99, 102, 241, 0.16)';
         ctx.fillRect(0, 0, W, H);
       }
       if (radioLive) {
         fxTags.push('RADIO CUT');
-        ctx.fillStyle = 'rgba(12, 18, 28, 0.16)';
+        ctx.fillStyle = 'rgba(14, 12, 28, 0.18)';
         for (let sy = 0; sy < H; sy += 6) {
           ctx.fillRect(0, sy, W, 2);
         }
       }
       if (fxTags.length) {
         const badgeTxt = fxTags.join(' + ');
-        ctx.font = '800 14px ui-monospace, monospace';
-        const tw = ctx.measureText(badgeTxt).width + 24;
-        ctx.fillStyle = recRed;
-        ctx.fillRect(44, 104, tw, 28);
+        ctx.font = '800 13px "JetBrains Mono", ui-monospace, monospace';
+        const tw = ctx.measureText(badgeTxt).width + 26;
+        ctx.fillStyle = pal.rec;
+        reelRoundRect(ctx, 36, 120, tw, 30, 15);
+        ctx.fill();
         ctx.fillStyle = '#FFFFFF';
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
-        ctx.fillText(badgeTxt, 56, 118);
+        ctx.fillText(badgeTxt, 49, 135.5);
       }
 
       ctx.restore();
-
       if (!isPreview) updateReelButtonUI();
     }
 
@@ -7083,9 +7534,12 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
 
       if (reelState.recording) {
         drawReelFrame();
-      } else if (state.mode === 'sound' && nowMs - (renderLiveVisuals._lastPreviewMs || 0) > 120) {
-        renderLiveVisuals._lastPreviewMs = nowMs;
-        renderReelMiniPreview();
+      } else {
+        const sheetOpen = !$('studioSheetModal')?.classList.contains('hidden-view') && !$('studioPaneReel')?.classList.contains('hidden-view');
+        if (sheetOpen && nowMs - (renderLiveVisuals._lastPreviewMs || 0) > 36) {
+          renderLiveVisuals._lastPreviewMs = nowMs;
+          renderReelMiniPreview();
+        }
       }
 
       requestAnimationFrame(renderLiveVisuals);
@@ -7297,7 +7751,7 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
         titleInput.placeholder = `Track title (e.g. ${pretty})`;
       }
       syncAllUI();
-      if (state.mode === 'sound') renderReelMiniPreview();
+      if (!$('studioSheetModal')?.classList.contains('hidden-view')) renderReelMiniPreview();
       const packLabel = packName.replace(/([A-Z])/g, ' $1').trim().toUpperCase();
       showToast(packName === 'blankCanvas'
         ? 'Blank Canvas (0 notes) — tap chord pads to write from scratch!'
@@ -9471,15 +9925,16 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
       });
       $('reelStyleBtns').querySelectorAll('button').forEach(btn => {
         btn.addEventListener('click', () => {
-          const style = btn.dataset.reelstyle || 'snow';
-          if (style === 'photo' && (!reelState.photoImg || reelState.style === 'photo')) {
-            $('reelPhotoInput').click();
-            return;
-          }
+          const style = btn.dataset.reelstyle || 'prism';
+          const alreadyPhoto = reelState.style === 'photo';
           reelState.style = style;
           $('reelStyleBtns').querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
           renderReelMiniPreview();
-          showToast(`Reel Art: ${btn.textContent.trim()}`);
+          if (style === 'photo' && (!reelState.photoImg || alreadyPhoto)) {
+            $('reelPhotoInput').click();
+            return;
+          }
+          showToast(`Reel Visualizer: ${btn.textContent.trim()}`);
         });
       });
       $('reelPhotoInput').addEventListener('change', e => {
