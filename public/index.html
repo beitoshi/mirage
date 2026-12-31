@@ -620,8 +620,15 @@
       grid-template-columns: repeat(4, 1fr);
       gap: 7px;
       padding-bottom: 3px;
-      touch-action: none;
       -webkit-touch-callout: none;
+    }
+
+    .chord-deck {
+      touch-action: none;
+    }
+
+    .perform-grid {
+      touch-action: manipulation;
     }
 
     .chord-pad,
@@ -637,10 +644,13 @@
       justify-content: space-between;
       overflow: hidden;
       cursor: pointer;
-      touch-action: none;
       -webkit-touch-callout: none;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.90), 0 3px 0 var(--orb-key-lip), 0 5px 12px rgba(38, 28, 80, 0.07);
       transition: transform 0.05s ease, box-shadow 0.06s ease, border-color 0.08s ease, background 0.08s ease;
+    }
+
+    .chord-pad {
+      touch-action: none;
     }
 
     .mirage-shell[data-theme="night"] .chord-pad,
@@ -756,6 +766,13 @@
       font-size: 11px;
       font-weight: 800;
       line-height: 1.1;
+      touch-action: manipulation;
+    }
+
+    .perform-pad.fx-pad,
+    #modTape,
+    #modStutter {
+      touch-action: none;
     }
 
     .perform-pad .sub {
@@ -1112,7 +1129,7 @@
       -webkit-touch-callout: none;
     }
 
-    .fx-pad {
+    .fx-pad:not(.perform-pad) {
       min-height: 44px;
       border-radius: 10px;
       border: 1px solid var(--orb-line-strong);
@@ -1678,7 +1695,7 @@
             <div id="fxRack" class="perform-grid" aria-label="Live Performance &amp; Glitch Pads">
               <button id="modGrace" class="perform-pad active">
                 <span>Flick</span>
-                <span class="sub">grace note</span>
+                <span id="modGraceSub" class="sub">grace note</span>
               </button>
               <button id="modHarmony" class="perform-pad active">
                 <span id="modHarmonyLabel">Duet 6th</span>
@@ -3031,6 +3048,8 @@
 
     // Chord-aware A-A'-B-C Japanese cutecore melody composer over state.prog (respects loopSection!)
     function sparkOriginalMelody() {
+      audio.init();
+      pulseHaptic(8);
       pushUndo();
       state.sparkSeed = (state.sparkSeed || 1) + 1;
       let seed = (Date.now() ^ (state.sparkSeed * 2654435761)) >>> 0;
@@ -3195,6 +3214,14 @@
 
       state.hasUserEdited = true;
       syncAllUI();
+      if (!state.playing && audio.ctx) {
+        const preview = generated.filter(n => n.layer === 'melody').slice(0, 3);
+        const now = audio.ctx.currentTime;
+        preview.forEach((n, idx) => {
+          audio.triggerPiano(n.midi, Math.max(0.55, n.vel * 0.85), 0.22, now + idx * 0.11, { layer: 'melody', pedal: true });
+          markVisualNote(n.midi, 180);
+        });
+      }
       const rangeTxt = state.loopSection === 'A' ? 'Bars 1–4' : state.loopSection === 'B' ? 'Bars 5–8' : 'all 8 bars';
       showToast(`Sparked original melody on ${rangeTxt}!`);
     }
@@ -8425,6 +8452,18 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
         latchBtn.classList.toggle('active', !!state.fxLatch);
         latchBtn.textContent = state.fxLatch ? 'FX: Latch' : 'FX: Hold';
       }
+      const graceBtn = $('modGrace');
+      const graceSub = $('modGraceSub');
+      if (graceBtn) {
+        graceBtn.classList.toggle('active', !!state.modGrace);
+        if (graceSub) graceSub.textContent = state.modGrace ? 'grace note' : 'off';
+      }
+      const voicingWrap = $('voicingPills');
+      if (voicingWrap) {
+        voicingWrap.querySelectorAll('button').forEach(b => {
+          b.classList.toggle('active', b.dataset.voice === state.voicing);
+        });
+      }
       const harmBtn = $('modHarmony');
       const harmLbl = $('modHarmonyLabel');
       const harmSub = $('modHarmonySub');
@@ -9093,18 +9132,47 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
         btn.addEventListener('click', () => {
           state.voicing = btn.dataset.voice;
           $('voicingPills').querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
+          pulseHaptic(6);
+          const feelNames = { chop: 'Stab', stride: 'Stride', float: 'Dream', strum: 'Harp' };
+          showToast(`Chord Feel: ${feelNames[state.voicing] || state.voicing}`);
+          if (!state.playing) {
+            audio.init();
+            if (audio.ctx) {
+              const now = audio.ctx.currentTime;
+              const cid = state.prog[state.selectedBar || 0] || 'IVmaj7';
+              const voiced = voiceTwoHandPiano(cid, state.keyRoot, state.voicing, 0.78);
+              audio.dampBackingVoices(now);
+              if (state.voicing === 'strum') {
+                voiced.all.forEach((m, idx) => {
+                  audio.triggerPiano(m, 0.72, 0.56, now + idx * 0.026, { layer: idx < voiced.bass.length ? 'bass' : 'chord', pedal: true });
+                });
+              } else if (state.voicing === 'stride') {
+                voiced.bass.forEach(m => audio.triggerPiano(m, 0.80, 0.42, now, { layer: 'bass' }));
+                voiced.upper.forEach(m => audio.triggerPiano(m, 0.74, 0.34, now + 0.14, { layer: 'chord' }));
+              } else if (state.voicing === 'float') {
+                voiced.bass.forEach(m => audio.triggerPiano(m, 0.72, 0.70, now, { layer: 'bass', pedal: true }));
+                voiced.upper.forEach((m, idx) => audio.triggerPiano(m, 0.68, 0.70, now + idx * 0.016, { layer: 'chord', pedal: true }));
+              } else {
+                voiced.bass.forEach(m => audio.triggerPiano(m, 0.78, 0.26, now, { layer: 'bass' }));
+                voiced.upper.forEach(m => audio.triggerPiano(m, 0.74, 0.26, now, { layer: 'chord' }));
+              }
+            }
+          }
         });
       });
 
       $('modGrace').addEventListener('click', () => {
         state.modGrace = !state.modGrace;
-        $('modGrace').classList.toggle('active', state.modGrace);
+        pulseHaptic(6);
+        syncSlidersUI();
+        showToast(state.modGrace ? 'Flick Grace: On — expressive slide-in' : 'Flick Grace: Off — straight attack');
       });
       $('modHarmony').addEventListener('click', () => {
         const order = ['sixth', 'oct', 'off'];
         const next = order[(order.indexOf(state.harmonyMode || 'sixth') + 1) % order.length];
         state.harmonyMode = next;
         state.modHarmony = next !== 'off';
+        pulseHaptic(6);
         syncSlidersUI();
         showToast(next === 'sixth' ? 'Duet: Warm 6ths' : (next === 'oct' ? 'Duet: Bright Octaves (+12)' : 'Duet: Single Note'));
       });
@@ -9113,29 +9181,59 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
       tapeBtn.addEventListener('pointerdown', e => {
         e.preventDefault();
         audio.init();
+        pulseHaptic(8);
+        if (state.fxLatch) {
+          state.modTape = !state.modTape;
+          tapeBtn.classList.toggle('glitch-live', state.modTape);
+          updateTransportUI();
+          audio.syncWorkletState();
+          return;
+        }
         try { tapeBtn.setPointerCapture(e.pointerId); } catch {}
         state.modTape = true;
         tapeBtn.classList.add('glitch-live');
         updateTransportUI();
         audio.syncWorkletState();
       });
-      const endTape = () => { state.modTape = false; tapeBtn.classList.remove('glitch-live'); updateTransportUI(); audio.syncWorkletState(); };
+      const endTape = () => {
+        if (state.fxLatch) return;
+        state.modTape = false;
+        tapeBtn.classList.remove('glitch-live');
+        updateTransportUI();
+        audio.syncWorkletState();
+      };
       tapeBtn.addEventListener('pointerup', endTape);
       tapeBtn.addEventListener('pointercancel', endTape);
+      tapeBtn.addEventListener('lostpointercapture', endTape);
 
       const stutBtn = $('modStutter');
       stutBtn.addEventListener('pointerdown', e => {
         e.preventDefault();
         audio.init();
+        pulseHaptic(8);
+        if (state.fxLatch) {
+          state.modStutter = !state.modStutter;
+          stutBtn.classList.toggle('glitch-live', state.modStutter);
+          updateTransportUI();
+          audio.syncWorkletState();
+          return;
+        }
         try { stutBtn.setPointerCapture(e.pointerId); } catch {}
         state.modStutter = true;
         stutBtn.classList.add('glitch-live');
         updateTransportUI();
         audio.syncWorkletState();
       });
-      const endStut = () => { state.modStutter = false; stutBtn.classList.remove('glitch-live'); updateTransportUI(); audio.syncWorkletState(); };
+      const endStut = () => {
+        if (state.fxLatch) return;
+        state.modStutter = false;
+        stutBtn.classList.remove('glitch-live');
+        updateTransportUI();
+        audio.syncWorkletState();
+      };
       stutBtn.addEventListener('pointerup', endStut);
       stutBtn.addEventListener('pointercancel', endStut);
+      stutBtn.addEventListener('lostpointercapture', endStut);
 
       $('btnOctDown').addEventListener('click', () => {
         state.ribbonOctOffset = Math.max(-1, state.ribbonOctOffset - 1);
@@ -9319,6 +9417,10 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
         state.fxLatch = !state.fxLatch;
         if (!state.fxLatch) {
           Object.keys(state.activeFx).forEach(k => { state.activeFx[k] = false; });
+          state.modTape = false;
+          state.modStutter = false;
+          $('modTape')?.classList.remove('glitch-live');
+          $('modStutter')?.classList.remove('glitch-live');
           document.querySelectorAll('.fx-pad[data-fx]').forEach(p => p.classList.remove('active'));
           audio.updateParams();
         }
@@ -9332,6 +9434,7 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
         pad.addEventListener('pointerdown', e => {
           e.preventDefault();
           audio.init();
+          pulseHaptic(8);
           if (state.fxLatch) {
             state.activeFx[fx] = !state.activeFx[fx];
             document.querySelectorAll(`.fx-pad[data-fx="${fx}"]`).forEach(p => p.classList.toggle('active', !!state.activeFx[fx]));
@@ -9341,19 +9444,20 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
           }
           try { pad.setPointerCapture(e.pointerId); } catch {}
           state.activeFx[fx] = true;
-          pad.classList.add('active');
+          document.querySelectorAll(`.fx-pad[data-fx="${fx}"]`).forEach(p => p.classList.add('active'));
           updateTransportUI();
           audio.updateParams();
         });
         const releaseFx = () => {
           if (state.fxLatch) return;
           state.activeFx[fx] = false;
-          pad.classList.remove('active');
+          document.querySelectorAll(`.fx-pad[data-fx="${fx}"]`).forEach(p => p.classList.remove('active'));
           updateTransportUI();
           audio.updateParams();
         };
         pad.addEventListener('pointerup', releaseFx);
         pad.addEventListener('pointercancel', releaseFx);
+        pad.addEventListener('lostpointercapture', releaseFx);
       });
 
       $('btnExportReel').addEventListener('click', () => {
@@ -9767,10 +9871,12 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
     function setupMobileTouchGuards() {
       // Suppress synthetic double-tap zoom / text callout on pure pointer-event instrument surfaces
       // without blocking synthetic clicks on standard <button> transport/scene controls.
-      const ptrSurfaces = ['chordDeck', 'flourishRibbon', 'fxRack', 'deckPerformPane', 'modTape', 'modStutter', 'toyRollCanvas', 'rollBarStrip'];
-      ptrSurfaces.forEach(id => {
-        const el = $(id);
-        if (!el) return;
+      const ptrSurfaces = ['chordDeck', 'flourishRibbon', 'modTape', 'modStutter', 'toyRollCanvas', 'rollBarStrip'];
+      const guardEls = [
+        ...ptrSurfaces.map(id => $(id)).filter(Boolean),
+        ...document.querySelectorAll('.fx-pad[data-fx]')
+      ];
+      guardEls.forEach(el => {
         el.addEventListener('touchend', e => {
           if (e.cancelable) e.preventDefault();
         }, { passive: false });
