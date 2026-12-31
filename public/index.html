@@ -2400,7 +2400,7 @@
       return new Set(ints.map(iv => (cRoot + iv) % 12));
     }
 
-    // Build a stable-register list of strictly consonant chord-safe keys (every key sounds great!)
+    // Build a stable-register list of strictly consonant chord-safe keys (always EXACTLY numNotes keys!)
     function getScaleMidiList(keyRoot, startOctave = 4, numNotes = 6, chordId = null) {
       const def = (chordId && CHORD_BY_ID[chordId]) || CHORD_DEFS[0];
       // Keep default ribbon cleanly in the singing register (~D4..C5) above the backing chords
@@ -2408,20 +2408,25 @@
       if (keyRoot >= 9) minMidi -= 12;
       const sweetPcs = getChordSweetPitchClasses(chordId, keyRoot);
       const diatonicPcs = new Set(MAJOR_SCALE.map(iv => (keyRoot + iv) % 12));
-      const list = [];
-      for (let m = minMidi; m <= 99 && list.length < numNotes; m++) {
+      const pool = [];
+      for (let m = 36; m <= 99; m++) {
         const pc = ((m % 12) + 12) % 12;
-        if (!sweetPcs.has(pc)) continue;
+        if (sweetPcs.has(pc)) pool.push(m);
+      }
+      let startIdx = pool.findIndex(m => m >= minMidi);
+      if (startIdx < 0) startIdx = Math.max(0, pool.length - numNotes);
+      startIdx = Math.max(0, Math.min(Math.max(0, pool.length - numNotes), startIdx));
+      return pool.slice(startIdx, startIdx + numNotes).map((m, idx) => {
+        const pc = ((m % 12) + 12) % 12;
         const isSpicy = !!(def.spicy && !diatonicPcs.has(pc));
-        list.push({
+        return {
           midi: m,
-          deg: list.length,
+          deg: idx,
           octave: Math.floor(m / 12) - 1,
           name: NOTE_NAMES[pc],
           isSpicy
-        });
-      }
-      return list;
+        };
+      });
     }
 
     // =========================================================================
@@ -2449,7 +2454,7 @@
     const LEAD_VOICE_ORDER = ['grand', 'chime', 'pixel', 'harp', 'vox', 'bubble'];
 
     const SCENES = {
-      soft:   { id: 'soft',   label: 'MIST',  desc: 'Glass Ballad Verse', style: 'ballad',   drum: 'off',    chop: 0.24, air: 0.62, bell: 0.00, velScale: 0.84, octLift: false },
+      soft:   { id: 'soft',   label: 'MIST',  desc: 'Glass Ballad Verse', style: 'ballad',   drum: 'off',    chop: 0.24, air: 0.62, bell: 0.00, velScale: 0.92, octLift: false },
       chop:   { id: 'chop',   label: 'CHOP',  desc: 'Velvet Cutecore',    style: 'velvet',   drum: null,     chop: 0.44, air: 0.54, bell: 0.00, velScale: 1.00, octLift: false },
       rush:   { id: 'rush',   label: 'RUSH',  desc: 'Chorus Sky Lift',    style: 'stride',   drum: 'skip',   chop: 0.56, air: 0.42, bell: 0.00, velScale: 1.06, octLift: true  },
       glitch: { id: 'glitch', label: 'BREAK', desc: 'Cutecore Chop Break',style: 'cutecore', drum: 'glitch', chop: 0.74, air: 0.44, bell: 0.06, velScale: 1.02, octLift: false }
@@ -2776,8 +2781,8 @@
         plans.push({ ...plan, vA, vB });
       }
 
-      // Expressive 8-bar pianist dynamic arc (warm opening -> emotional swell -> climax -> sigh -> settled home)
-      const barDynCurve = [0.85, 0.90, 0.96, 0.88, 0.92, 0.98, 0.84, 0.90];
+      // Balanced 8-bar pianist dynamic arc (steady presence without soft dropouts)
+      const barDynCurve = [0.92, 0.95, 0.98, 0.93, 0.96, 1.00, 0.90, 0.95];
       const approachBass = (curBass, nextBass) => {
         const diff = nextBass - curBass;
         if (Math.abs(diff) < 2) return null;
@@ -2794,13 +2799,13 @@
         const b0 = bar * TICKS_PER_BAR;
         const isHomeResolveBar = (bar === NUM_BARS - 1 && cid === 'Iadd9');
         let dyn = barDynCurve[bar];
-        if (bar === 6 && (cid === 'ivm7' || cid === 'bIImaj7')) dyn = 0.78;
+        if (bar === 6 && (cid === 'ivm7' || cid === 'bIImaj7')) dyn = 0.88;
 
-        const sc = vel => Math.max(0.22, Math.min(0.92, vel * dyn));
+        const sc = (vel, floor = 0.56) => Math.max(floor, Math.min(0.92, (vel + 0.14) * dyn));
         const pushRH = (sub, notesArr, len, baseVel, spreadMs = 4, pedal = true) => {
           notesArr.forEach((m, i) => {
             const isTop = i === notesArr.length - 1;
-            const vNote = sc(baseVel + i * 0.022 + (isTop ? 0.048 : 0));
+            const vNote = sc(baseVel + i * 0.02 + (isTop ? 0.04 : 0), 0.58);
             out.push({
               tick: b0 + sub,
               midi: m,
@@ -2813,7 +2818,7 @@
           });
         };
         const pushBass = (sub, midi, len, vel, delayMs = 0, pedal = true, repedalCid = null) => {
-          const note = { tick: b0 + sub, midi, len, vel: sc(vel), layer: 'bass', delayMs, pedal };
+          const note = { tick: b0 + sub, midi, len, vel: sc(vel, 0.54), layer: 'bass', delayMs, pedal };
           if (repedalCid) {
             note.repedal = true;
             note.passCid = repedalCid;
@@ -3444,11 +3449,22 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
       airShelf.gain.value = params.sparkle * 2.2;
 
       const glueComp = ctx.createDynamicsCompressor();
-      glueComp.threshold.value = -14;
-      glueComp.knee.value = 12;
-      glueComp.ratio.value = 2.2;
-      glueComp.attack.value = 0.025;
-      glueComp.release.value = 0.18;
+      glueComp.threshold.value = -16;
+      glueComp.knee.value = 14;
+      glueComp.ratio.value = 2.6;
+      glueComp.attack.value = 0.015;
+      glueComp.release.value = 0.14;
+
+      // Dedicated singing lead bus so melody & sparkles stay clear and forward over chords
+      const leadBus = ctx.createGain();
+      leadBus.gain.value = 1.18;
+      const leadPresence = ctx.createBiquadFilter();
+      leadPresence.type = 'peaking';
+      leadPresence.frequency.value = 2800;
+      leadPresence.Q.value = 0.85;
+      leadPresence.gain.value = 1.8;
+      leadBus.connect(leadPresence);
+      leadPresence.connect(glueComp);
 
       const preFxBus = ctx.createGain();
       preFxBus.gain.value = 1.0;
@@ -3547,7 +3563,7 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
       limiter.release.value = 0.05;
 
       const masterGain = ctx.createGain();
-      masterGain.gain.value = 0.94;
+      masterGain.gain.value = 1.04;
 
       postFxBus.connect(limiter);
       limiter.connect(masterGain);
@@ -3571,7 +3587,7 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
       }
 
       return {
-        dryBus, hpf, mudCarve, presenceBell, airShelf, glueComp, preFxBus,
+        dryBus, leadBus, leadPresence, hpf, mudCarve, presenceBell, airShelf, glueComp, preFxBus,
         reverbSend, reverbNode, reverbGain,
         delaySend, delayL, delayR, delayWet,
         fxDryGain, fxRadioGain, postFxBus,
@@ -3881,11 +3897,11 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
         }
         graph.voices = liveVoices;
 
-        // Expressive musical dB velocity scaling (14-25 dB range so pp sighs & ff peaks truly breathe)
-        const vClamped = Math.max(0.05, Math.min(1, vel));
-        const dbRange = 14 + state.params.dyn * 11;
+        // Consistent mobile-friendly musical velocity curve (6-12 dB range so dynamics breathe without notes vanishing)
+        const vClamped = Math.max(0.18, Math.min(1, vel));
+        const dbRange = 6 + state.params.dyn * 6;
         const vGain = Math.pow(10, ((vClamped - 1) * dbRange) / 20);
-        const baseLevel = isMelody ? (layer === 'flourish' ? 0.36 : 0.44) : (isBass ? 0.37 : 0.23);
+        const baseLevel = isMelody ? (layer === 'flourish' ? 0.46 : 0.56) : (isBass ? 0.36 : 0.30);
         const voiceLevel = baseLevel * vGain;
 
         // Real Sustain Pedal + CHOP SNAP polarity:
@@ -3965,50 +3981,52 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
         const tone = ctx.createBiquadFilter();
         tone.type = 'lowpass';
         if (activeVoice === 'felt') {
-          const feltPeak = Math.min(4800, 920 + Math.pow(vClamped, 1.2) * (1700 + state.params.sparkle * 1900));
-          const feltSus = Math.max(520, feltPeak * 0.48);
+          const feltPeak = Math.min(5400, 1450 + Math.pow(vClamped, 1.1) * (1900 + state.params.sparkle * 2000));
+          const feltSus = Math.max(820, feltPeak * 0.56);
           tone.frequency.setValueAtTime(feltPeak, now);
           tone.frequency.exponentialRampToValueAtTime(feltSus, now + 0.09);
           tone.Q.value = 0.72;
         } else if (activeVoice === 'cloud') {
-          const swellStart = isBass ? 360 : 620;
-          const swellPeak = isBass ? 1450 : Math.min(9500, 2100 + Math.pow(vClamped, 1.1) * (2400 + state.params.sparkle * 3800));
-          const swellSus = isBass ? 760 : Math.max(1150, swellPeak * 0.56);
+          const swellStart = isBass ? 380 : 720;
+          const swellPeak = isBass ? 1500 : Math.min(9200, 2300 + Math.pow(vClamped, 1.05) * (2400 + state.params.sparkle * 3500));
+          const swellSus = isBass ? 780 : Math.max(1250, swellPeak * 0.60);
           tone.frequency.setValueAtTime(swellStart, now);
           tone.frequency.exponentialRampToValueAtTime(swellPeak, now + 0.055);
           tone.frequency.exponentialRampToValueAtTime(swellSus, now + 0.24);
-          tone.Q.value = isBass ? 1.0 : 2.15;
+          tone.Q.value = isBass ? 1.0 : 2.0;
         } else if (activeVoice === 'harp') {
-          const harpPeak = Math.min(12000, freq * 8.5 + state.params.sparkle * 4400);
-          const harpSus = Math.max(760, Math.min(4200, freq * 2.1));
+          const harpPeak = Math.min(12500, freq * 8.5 + state.params.sparkle * 4400);
+          const harpSus = Math.max(920, Math.min(4400, freq * 2.3));
           tone.frequency.setValueAtTime(harpPeak, now);
           tone.frequency.exponentialRampToValueAtTime(harpSus, now + 0.14);
-          tone.Q.value = 1.45;
+          tone.Q.value = 1.35;
         } else if (activeVoice === 'pixel') {
-          tone.frequency.setValueAtTime(Math.min(11500, 2600 + state.params.sparkle * 5600), now);
-          tone.Q.value = 1.15;
+          tone.frequency.setValueAtTime(Math.min(11500, 2800 + state.params.sparkle * 5400), now);
+          tone.Q.value = 1.1;
         } else if (activeVoice === 'glass') {
-          const glPeak = Math.min(14000, 2800 + Math.pow(vClamped, 1.2) * (5400 + state.params.sparkle * 4800));
+          const glPeak = Math.min(13500, 2800 + Math.pow(vClamped, 1.1) * (5000 + state.params.sparkle * 4600));
           tone.frequency.setValueAtTime(glPeak, now);
-          tone.frequency.exponentialRampToValueAtTime(Math.max(1100, glPeak * 0.45), now + 0.12);
+          tone.frequency.exponentialRampToValueAtTime(Math.max(1200, glPeak * 0.50), now + 0.12);
           tone.Q.value = 0.7;
         } else {
-          const peakCut = Math.min(18000, 1450 + Math.pow(vClamped, 1.35) * (8400 + state.params.sparkle * 8200));
-          const sustainCut = Math.max(780, peakCut * (0.44 + vClamped * 0.30));
+          const peakCut = Math.min(18000, 2600 + Math.pow(vClamped, 1.15) * (7600 + state.params.sparkle * 7800));
+          const sustainCut = Math.max(1250, peakCut * (0.56 + vClamped * 0.26));
           tone.frequency.setValueAtTime(peakCut, now);
-          tone.frequency.exponentialRampToValueAtTime(sustainCut, now + 0.075);
+          tone.frequency.exponentialRampToValueAtTime(sustainCut, now + 0.08);
           tone.Q.value = 0.58;
         }
 
-        // Voice-balanced gain & natural decay envelope
-        const voiceScale = activeVoice === 'felt' ? 1.12
-          : activeVoice === 'glass' ? (isBass ? 0.96 : 0.88)
-          : activeVoice === 'cloud' ? (isBass ? 0.62 : 0.42)
-          : activeVoice === 'chime' ? 0.82
-          : activeVoice === 'pixel' ? 0.46
-          : activeVoice === 'harp' ? 0.74
-          : activeVoice === 'vox' ? 1.25
-          : activeVoice === 'bubble' ? 0.92
+        // Loudness-matched per-voice gain calibration (sampled piano RMS is ~-22..-27 dB vs oscillator RMS ~-3..-5 dB!)
+        const hiRegLift = (useSampledPiano && effMidi > 72) ? (1 + Math.min(0.45, (effMidi - 72) * 0.025)) : 1.0;
+        const voiceScale = activeVoice === 'grand' ? ((isMelody ? 2.15 : (isBass ? 1.55 : 1.75)) * hiRegLift)
+          : activeVoice === 'felt' ? ((isMelody ? 2.35 : (isBass ? 1.70 : 1.95)) * hiRegLift)
+          : activeVoice === 'glass' ? (isBass ? 0.54 : 0.42)
+          : activeVoice === 'cloud' ? (isBass ? 0.42 : 0.28)
+          : activeVoice === 'chime' ? 0.62
+          : activeVoice === 'pixel' ? 0.40
+          : activeVoice === 'harp' ? 0.64
+          : activeVoice === 'vox' ? 1.35
+          : activeVoice === 'bubble' ? 0.68
           : 1.0;
         const effVoiceLevel = voiceLevel * voiceScale;
 
@@ -4020,17 +4038,19 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
           : activeVoice === 'chime' ? 0.0018
           : activeVoice === 'pixel' ? 0.003
           : activeVoice === 'bubble' ? 0.005
-          : (vClamped < 0.42 ? 0.008 : (vClamped < 0.72 ? 0.004 : 0.0018));
-        const decayFloor = activeVoice === 'chime' ? (effVoiceLevel * 0.14)
-          : activeVoice === 'harp' ? (effVoiceLevel * 0.16)
+          : (vClamped < 0.42 ? 0.007 : (vClamped < 0.72 ? 0.004 : 0.0018));
+        const decayFloor = activeVoice === 'chime' ? (effVoiceLevel * 0.16)
+          : activeVoice === 'harp' ? (effVoiceLevel * 0.18)
           : activeVoice === 'cloud' ? (effVoiceLevel * 0.78)
-          : activeVoice === 'vox' ? (effVoiceLevel * 0.74)
-          : activeVoice === 'pixel' ? (effVoiceLevel * 0.66)
-          : (isStaccato ? (effVoiceLevel * 0.72) : (effVoiceLevel * (isBass ? 0.58 : (isMelody ? 0.52 : 0.44))));
+          : activeVoice === 'vox' ? (effVoiceLevel * 0.76)
+          : activeVoice === 'pixel' ? (effVoiceLevel * 0.68)
+          : (useSampledPiano
+            ? (effVoiceLevel * (isStaccato ? 0.76 : (isBass ? 0.76 : (isMelody ? 0.72 : 0.64))))
+            : (isStaccato ? (effVoiceLevel * 0.72) : (effVoiceLevel * (isBass ? 0.58 : (isMelody ? 0.56 : 0.48)))));
         const decayTau = activeVoice === 'chime' ? 0.68
           : activeVoice === 'harp' ? 0.46
           : activeVoice === 'glass' ? 0.72
-          : (isBass ? 1.15 : (isMelody ? 0.78 : 0.52));
+          : (isBass ? 1.25 : (isMelody ? 0.90 : 0.68));
         env.gain.setValueAtTime(0.0001, now);
         env.gain.linearRampToValueAtTime(effVoiceLevel, now + attack);
         env.gain.setTargetAtTime(Math.max(0.0002, decayFloor), now + attack, decayTau);
@@ -4296,22 +4316,28 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
             voiceSources.push(airN);
           }
 
-          // Register-adaptive sweet vowel formants ("ah" in mid register -> bright "eh" up high)
+          // Register-adaptive sweet vowel formants ("ah" in mid register -> bright "eh" up high) + warm fundamental body
           const highRatio = Math.max(0, Math.min(1, (effMidi - 67) / 17));
           const f1 = ctx.createBiquadFilter();
           f1.type = 'bandpass';
           f1.frequency.value = 740 - highRatio * 180;
-          f1.Q.value = 3.8;
-          const f1G = ctx.createGain(); f1G.gain.value = 1.15;
+          f1.Q.value = 2.8;
+          const f1G = ctx.createGain(); f1G.gain.value = 1.10;
 
           const f2 = ctx.createBiquadFilter();
           f2.type = 'bandpass';
           f2.frequency.value = 1240 + highRatio * 680;
-          f2.Q.value = 4.6;
-          const f2G = ctx.createGain(); f2G.gain.value = 0.78;
+          f2.Q.value = 3.4;
+          const f2G = ctx.createGain(); f2G.gain.value = 0.80;
+
+          const bodyLp = ctx.createBiquadFilter();
+          bodyLp.type = 'lowpass';
+          bodyLp.frequency.value = 950;
+          const bodyG = ctx.createGain(); bodyG.gain.value = 0.24;
 
           voxSrc.connect(f1); f1.connect(f1G); f1G.connect(tone);
           voxSrc.connect(f2); f2.connect(f2G); f2G.connect(tone);
+          voxSrc.connect(bodyLp); bodyLp.connect(bodyG); bodyG.connect(tone);
           saw.start(now); saw.stop(stopTime);
           tri.start(now); tri.stop(stopTime);
           voiceSources.push(saw, tri);
@@ -4347,21 +4373,25 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
             voiceSources.push(drop);
           }
         } else {
-          // Graceful warm fallback before core samples decode
+          // Graceful loudness-matched fallback before core samples decode
           const osc = ctx.createOscillator();
           osc.type = 'triangle';
           osc.frequency.setValueAtTime(freq, now);
-          osc.connect(tone);
+          const fbG = ctx.createGain();
+          fbG.gain.value = 0.24;
+          osc.connect(fbG);
+          fbG.connect(tone);
           osc.start(now);
           osc.stop(stopTime);
           voiceSources.push(osc);
         }
 
+        const targetDryBus = (isMelody && graph.leadBus) ? graph.leadBus : graph.dryBus;
         tone.connect(env);
         env.connect(dampGain);
         if (panner) {
           dampGain.connect(panner);
-          panner.connect(graph.dryBus);
+          panner.connect(targetDryBus);
           panner.connect(revNodeSend);
           revNodeSend.connect(graph.reverbSend);
           if (delAmt > 0) {
@@ -4371,7 +4401,7 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
             delNodeSend.connect(graph.delaySend);
           }
         } else {
-          dampGain.connect(graph.dryBus);
+          dampGain.connect(targetDryBus);
           dampGain.connect(revNodeSend);
           revNodeSend.connect(graph.reverbSend);
         }
@@ -5321,7 +5351,7 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
             recordLiveNote(m, velY * 0.85, baseLen + 2, 'bass', idx * 6, 0, true);
           });
           voiced.upper.forEach((m, idx) => {
-            const v = Math.min(1, velY * (0.72 + idx * 0.06));
+            const v = Math.min(1, velY * (0.82 + idx * 0.05));
             const vh = audio.triggerPiano(m, v, baseLen * td, now + (idx + 1) * (rollMs / 1000), { layer: 'chord' });
             if (vh) spawnedVoices.push(vh);
             markVisualNote(m, 220);
@@ -5353,7 +5383,7 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
           e.preventDefault();
           pad.setPointerCapture(e.pointerId);
           const rect = pad.getBoundingClientRect();
-          const velY = Math.max(0.28, Math.min(1.0, 1 - (e.clientY - rect.top) / rect.height));
+          const velY = Math.max(0.64, Math.min(1.0, 1 - ((e.clientY - rect.top) / Math.max(1, rect.height)) * 0.36));
           pad.classList.add('active');
           pad.querySelector('.pad-vel-fill').style.height = `${Math.round(velY * 100)}%`;
           const held = playPadChord(def, velY, false, 1);
@@ -5364,7 +5394,7 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
           const p = activePadPointers.get(e.pointerId);
           if (!p) return;
           const rect = pad.getBoundingClientRect();
-          const velY = Math.max(0.28, Math.min(1.0, 1 - (e.clientY - rect.top) / rect.height));
+          const velY = Math.max(0.64, Math.min(1.0, 1 - ((e.clientY - rect.top) / Math.max(1, rect.height)) * 0.36));
           pad.querySelector('.pad-vel-fill').style.height = `${Math.round(velY * 100)}%`;
           const dx = e.clientX - p.startX;
           if (Math.abs(dx) > 22) {
@@ -5440,7 +5470,7 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
       const chordRootPc = (state.keyRoot + def.offset) % 12;
 
       const existingKeys = wrap.querySelectorAll('.ribbon-key');
-      if (existingKeys.length === count) {
+      if (existingKeys.length === ribbonKeysData.length) {
         ribbonKeysData.forEach((k, idx) => {
           const keyEl = existingKeys[idx];
           const pc = ((k.midi % 12) + 12) % 12;
@@ -5553,9 +5583,9 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
       };
 
       let mainStartSec = now;
-      if (!isSwipe && state.modGrace && idx > 0 && vel >= 0.60) {
+      if (!isSwipe && state.modGrace && idx > 0 && vel >= 0.72) {
         const graceMidi = ribbonKeysData[idx - 1].midi;
-        const graceVel = Math.max(0.24, vel * 0.50);
+        const graceVel = Math.max(0.50, vel * 0.64);
         audio.triggerPiano(graceMidi, graceVel, td * 0.9, now, { layer: 'flourish' });
         markVisualNote(graceMidi, 90);
         mainStartSec = now + 0.022;
@@ -5566,7 +5596,7 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
         if (mn) recordedNotes.push(mn);
       } else {
         const swipeVel = isSwipe && state.modFlourish
-          ? Math.min(1.0, Math.max(0.24, vel * (0.56 + Math.min(swipeStep, 7) * 0.08)))
+          ? Math.min(1.0, Math.max(0.64, vel * (0.78 + Math.min(swipeStep, 6) * 0.04)))
           : vel;
         const durTicks = isSwipe ? (holdMode ? 4 : 2) : 4;
         playMain(now, swipeVel, durTicks, 0);
@@ -5617,7 +5647,7 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
         const x = Math.max(0, Math.min(usableW - 1, e.clientX - rect.left));
         const y = Math.max(0, Math.min(rect.height - 1, e.clientY - rect.top));
         const idx = Math.min(ribbonKeysData.length - 1, Math.floor((x / usableW) * ribbonKeysData.length));
-        const vel = Math.max(0.22, Math.min(1.0, 1 - (y / rect.height) * 0.82));
+        const vel = Math.max(0.62, Math.min(1.0, 1 - (y / rect.height) * 0.38));
         return { x, y, h: rect.height, idx, vel };
       };
 
@@ -7799,10 +7829,14 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
       }
 
       const targetRows = 8;
-      const midis = [];
-      for (let m = minMidi; m <= 95 && midis.length < targetRows; m++) {
-        if (sweetUnion.has(((m % 12) + 12) % 12)) midis.push(m);
+      const pool = [];
+      for (let m = 42; m <= 95; m++) {
+        if (sweetUnion.has(((m % 12) + 12) % 12)) pool.push(m);
       }
+      let startIdx = pool.findIndex(m => m >= minMidi);
+      if (startIdx < 0) startIdx = Math.max(0, pool.length - targetRows);
+      startIdx = Math.max(0, Math.min(Math.max(0, pool.length - targetRows), startIdx));
+      const midis = pool.slice(startIdx, startIdx + targetRows);
       // Include any existing visible lead note pitch near this register so recorded takes never hide
       const visibleLeadMidis = state.notes
         .filter(n => (n.layer === 'melody' || n.layer === 'flourish') && n.tick >= startTick && n.tick < startTick + totalTicks)
