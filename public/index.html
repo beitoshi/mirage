@@ -5,8 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="description" content="MIRAGE — Expressive mobile cutecore piano & multi-tone phrase studio with concert grand, snow felt, crystal tine, dream saw, music box, 8-bit pulse, starlight harp, sugar vox, interactive Toy Piano Roll, and glitch FX." />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#E6E9EE" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2345729D'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%23fff' stroke-width='2.5'/%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#F2EFF8" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236366F1'/%3E%3Cstop offset='1' stop-color='%23EC4899'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Cpath d='M16 6l2.4 7.6L26 16l-7.6 2.4L16 26l-2.4-7.6L6 16l7.6-2.4z' fill='%23fff'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <title>MIRAGE // Cutecore Piano Studio</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <script src="/cloud.js" defer></script>
@@ -23,7 +26,7 @@
       padding: 0;
       width: 100%;
       min-height: 100%;
-      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: "Plus Jakarta Sans", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       overscroll-behavior: none;
       touch-action: manipulation;
       -webkit-text-size-adjust: 100%;
@@ -31,56 +34,75 @@
     }
 
     .mirage-shell {
-      --orb-canvas: #E6E9EE;
-      --orb-panel: #F6F8FA;
-      --orb-panel-alt: #EEF1F6;
-      --orb-ink: #1B2430;
-      --orb-muted: #5C6B7D;
-      --orb-line: #CFD6E0;
-      --orb-line-strong: #AAB6C6;
-      --orb-accent: #45729D;
-      --orb-accent-bright: #5E97CC;
-      --orb-accent-soft: #DCE8F5;
-      --orb-spice: #885C9E;
-      --orb-spice-soft: #EFE6F5;
-      --orb-rec: #D94545;
+      --orb-canvas: #F2EFF8;
+      --orb-panel: #FFFFFF;
+      --orb-panel-alt: #E9E4F4;
+      --orb-oled: #141224;
+      --orb-oled-line: rgba(168, 178, 255, 0.14);
+      --orb-ink: #1F1A33;
+      --orb-muted: #6E658C;
+      --orb-line: rgba(108, 96, 150, 0.18);
+      --orb-line-strong: rgba(108, 96, 150, 0.30);
+      --orb-key-lip: #D5CEE8;
+      --orb-accent: #6366F1;
+      --orb-accent-bright: #818CF8;
+      --orb-accent-soft: #EEF0FF;
+      --orb-spice: #A855F7;
+      --orb-spice-soft: #F5EAFF;
+      --orb-sakura: #EC4899;
+      --orb-mint: #14B8A6;
+      --orb-rec: #F43F5E;
       --orb-key-white: #FFFFFF;
-      --orb-key-chord: #E5F0FA;
-      --orb-key-active: #45729D;
-      background: var(--orb-canvas);
+      --orb-key-chord: #EEF2FF;
+      --orb-key-active: #6366F1;
+      --orb-aura-rgb: 99, 102, 241;
+      background:
+        radial-gradient(ellipse 90% 42% at 50% -4%, rgba(var(--orb-aura-rgb), 0.14) 0%, rgba(236, 72, 153, 0.06) 45%, transparent 72%),
+        var(--orb-canvas);
       color: var(--orb-ink);
       min-height: 100dvh;
       display: flex;
       justify-content: center;
       padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px) 0;
       touch-action: manipulation;
+      transition: background-color 0.22s ease, color 0.18s ease;
     }
 
     .mirage-shell[data-theme="night"] {
-      --orb-canvas: #12161D;
-      --orb-panel: #191F29;
-      --orb-panel-alt: #212936;
-      --orb-ink: #ECF1F7;
-      --orb-muted: #8E9DB0;
-      --orb-line: #2C3646;
-      --orb-line-strong: #435269;
-      --orb-accent: #68A4DC;
-      --orb-accent-bright: #8CC2F5;
-      --orb-accent-soft: #1E3147;
-      --orb-spice: #B58AD1;
-      --orb-spice-soft: #2C2138;
-      --orb-rec: #F05A5A;
-      --orb-key-white: #222B38;
-      --orb-key-chord: #1E334B;
-      --orb-key-active: #68A4DC;
+      --orb-canvas: #0D0C17;
+      --orb-panel: #1A182B;
+      --orb-panel-alt: #121020;
+      --orb-oled: #080711;
+      --orb-oled-line: rgba(168, 178, 255, 0.14);
+      --orb-ink: #F4F2FF;
+      --orb-muted: #938BB2;
+      --orb-line: rgba(154, 144, 206, 0.18);
+      --orb-line-strong: rgba(154, 144, 206, 0.32);
+      --orb-key-lip: #0A0914;
+      --orb-accent: #818CF8;
+      --orb-accent-bright: #A5B4FC;
+      --orb-accent-soft: #23244A;
+      --orb-spice: #C084FC;
+      --orb-spice-soft: #2E1E44;
+      --orb-sakura: #F472B6;
+      --orb-mint: #2DD4BF;
+      --orb-rec: #FB7185;
+      --orb-key-white: #221F36;
+      --orb-key-chord: #262952;
+      --orb-key-active: #818CF8;
+      --orb-aura-rgb: 129, 140, 248;
+      background:
+        radial-gradient(ellipse 95% 46% at 50% -4%, rgba(var(--orb-aura-rgb), 0.22) 0%, rgba(192, 132, 252, 0.08) 46%, transparent 74%),
+        var(--orb-canvas);
     }
 
     .mirage-frame {
       width: 100%;
       max-width: 520px;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 9px;
       padding: 8px 10px 14px 10px;
       touch-action: manipulation;
     }
@@ -89,38 +111,68 @@
       height: 100dvh;
       max-height: 100dvh;
       overflow: hidden;
+      gap: 7px;
       padding-bottom: 10px;
     }
 
     .mono {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-variant-numeric: tabular-nums;
+    }
+
+    .brand-logo {
+      font-family: "Outfit", "Plus Jakarta Sans", ui-sans-serif, sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      margin: 0;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--orb-ink);
+    }
+
+    .brand-star {
+      background: linear-gradient(135deg, var(--orb-accent) 0%, var(--orb-sakura) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      font-size: 16px;
+      line-height: 1;
+      display: inline-block;
     }
 
     .panel {
       background: var(--orb-panel);
       border: 1px solid var(--orb-line);
-      border-radius: 6px;
-      box-shadow: 0 1px 2px rgba(20, 30, 45, 0.04);
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(38, 28, 80, 0.05);
+    }
+
+    .mirage-shell[data-theme="night"] .panel {
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
     }
 
     .btn-tech {
       background: var(--orb-panel);
       border: 1px solid var(--orb-line);
       color: var(--orb-ink);
-      border-radius: 5px;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.03em;
-      padding: 6px 10px;
+      border-radius: 8px;
+      min-height: 28px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.015em;
+      padding: 4px 9px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
+      gap: 4px;
       cursor: pointer;
       touch-action: manipulation;
       -webkit-touch-callout: none;
-      transition: transform 0.06s ease, background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+      transition: transform 0.06s ease, background 0.12s ease, border-color 0.12s ease, color 0.12s ease, box-shadow 0.12s ease;
     }
 
     .btn-tech:active {
@@ -128,20 +180,50 @@
     }
 
     .btn-tech.play-ready {
+      background: linear-gradient(135deg, var(--orb-accent) 0%, #7C6DF8 100%);
       border-color: var(--orb-accent);
-      color: var(--orb-accent);
+      color: #FFFFFF;
+      animation: playCtaPulse 2.4s ease-in-out infinite;
     }
 
     .btn-tech.active {
       background: var(--orb-accent);
       border-color: var(--orb-accent);
       color: #FFFFFF;
+      box-shadow: 0 2px 8px color-mix(in srgb, var(--orb-accent) 28%, transparent);
+    }
+
+    .btn-tech.spice-active {
+      background: var(--orb-spice);
+      border-color: var(--orb-spice);
+      color: #FFFFFF;
+      box-shadow: 0 2px 8px color-mix(in srgb, var(--orb-spice) 30%, transparent);
     }
 
     .btn-tech.rec-active {
       background: var(--orb-rec);
       border-color: var(--orb-rec);
       color: #FFFFFF;
+      box-shadow: 0 2px 10px color-mix(in srgb, var(--orb-rec) 35%, transparent);
+    }
+
+    .btn-tech.icon-btn {
+      min-width: 30px;
+      padding: 4px 6px;
+      font-size: 13px;
+      line-height: 1;
+    }
+
+    .btn-tech.voice-chip {
+      border-color: color-mix(in srgb, var(--v-col, var(--orb-accent)) 38%, var(--orb-line));
+      color: var(--orb-ink);
+    }
+
+    .btn-tech.voice-chip.active {
+      background: color-mix(in srgb, var(--v-col, var(--orb-accent)) 18%, var(--orb-panel));
+      border-color: var(--v-col, var(--orb-accent));
+      color: var(--v-col, var(--orb-accent));
+      box-shadow: 0 2px 8px color-mix(in srgb, var(--v-col, var(--orb-accent)) 22%, transparent);
     }
 
     .mode-tabs {
@@ -150,9 +232,14 @@
       gap: 4px;
       background: var(--orb-panel-alt);
       border: 1px solid var(--orb-line);
-      border-radius: 6px;
+      border-radius: 11px;
       padding: 3px;
+      box-shadow: inset 0 2px 5px rgba(32, 22, 70, 0.08);
       flex-shrink: 0;
+    }
+
+    .mirage-shell[data-theme="night"] .mode-tabs {
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
     }
 
     .mode-tab {
@@ -163,7 +250,7 @@
       font-weight: 700;
       letter-spacing: 0.08em;
       padding: 7px 4px;
-      border-radius: 4px;
+      border-radius: 8px;
       cursor: pointer;
       touch-action: manipulation;
       -webkit-touch-callout: none;
@@ -173,58 +260,98 @@
     .mode-tab.active {
       background: var(--orb-panel);
       color: var(--orb-ink);
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+      box-shadow: 0 2px 6px rgba(38, 28, 80, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.85);
     }
 
-    .stage-grid {
-      display: grid;
-      grid-template-columns: 1fr 112px;
-      gap: 6px;
-      height: 134px;
+    .mirage-shell[data-theme="night"] .mode-tab.active {
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
-    @media (max-width: 380px) {
-      .stage-grid {
-        grid-template-columns: 1fr 94px;
-        height: 124px;
-      }
-    }
-
-    .stage-box {
-      position: relative;
+    /* Unified Inlaid Dark-Glass OLED Stage */
+    .oled-stage {
+      background: var(--orb-oled);
+      border: 1px solid rgba(130, 140, 255, 0.26);
+      border-radius: 13px;
       overflow: hidden;
-      background: var(--orb-panel);
-      border: 1px solid var(--orb-line);
-      border-radius: 5px;
+      box-shadow: 0 6px 20px rgba(20, 16, 46, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+      flex-shrink: 0;
+    }
+
+    .oled-header {
+      height: 24px;
+      padding: 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.04);
+      border-bottom: 1px solid var(--orb-oled-line);
+    }
+
+    .oled-status {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: rgba(236, 240, 255, 0.90);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .oled-pill {
+      border: 1px solid rgba(168, 178, 255, 0.24);
+      background: rgba(255, 255, 255, 0.06);
+      color: rgba(224, 229, 255, 0.88);
+      border-radius: 99px;
+      padding: 1px 7px;
+      height: 17px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      touch-action: manipulation;
+      white-space: nowrap;
+    }
+
+    .oled-pill:active {
+      transform: scale(0.95);
+    }
+
+    .oled-pill.accent {
+      border-color: rgba(129, 140, 248, 0.65);
+      background: rgba(99, 102, 241, 0.24);
+      color: #DCE1FF;
+    }
+
+    .oled-viewport {
+      position: relative;
+      width: 100%;
+      height: 76px;
+      overflow: hidden;
       touch-action: manipulation;
       -webkit-touch-callout: none;
+      transition: height 0.16s ease;
     }
 
-    .stage-box canvas {
+    .oled-stage.stage-mini .oled-viewport {
+      height: 20px;
+    }
+
+    .oled-viewport canvas {
       display: block;
       width: 100%;
       height: 100%;
     }
 
-    .stage-overlay-label {
-      position: absolute;
-      top: 4px;
-      left: 6px;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      color: var(--orb-muted);
-      pointer-events: none;
-      background: color-mix(in srgb, var(--orb-panel) 88%, transparent);
-      padding: 1px 4px;
-      border-radius: 3px;
-    }
-
-    .stage-overlay-label.bottom-right {
-      top: auto;
-      left: auto;
-      bottom: 4px;
-      right: 5px;
+    .oled-stage.rec-live,
+    .oled-viewport.rec-live,
+    .ribbon-wrap.rec-live {
+      border-color: var(--orb-rec) !important;
+      box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--orb-rec) 55%, transparent);
     }
 
     .rec-dot {
@@ -233,11 +360,16 @@
       border-radius: 50%;
       background: var(--orb-muted);
       display: inline-block;
+      flex-shrink: 0;
       transition: background 0.15s;
     }
 
+    .oled-header .rec-dot {
+      background: rgba(200, 206, 235, 0.45);
+    }
+
     .rec-dot.live {
-      background: var(--orb-rec);
+      background: var(--orb-rec) !important;
       box-shadow: 0 0 8px var(--orb-rec);
       animation: pulseRec 1s infinite;
     }
@@ -252,20 +384,23 @@
       display: flex;
       flex-direction: column;
       font-size: 10px;
-      padding: 4px 5px;
+      padding: 4px 8px;
       overflow: hidden;
+      background: var(--orb-oled);
+      color: #E2E6FF;
     }
 
     .midi-log-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 1px solid var(--orb-line);
-      padding-bottom: 3px;
-      margin-bottom: 3px;
-      color: var(--orb-muted);
+      border-bottom: 1px solid var(--orb-oled-line);
+      padding-bottom: 2px;
+      margin-bottom: 2px;
+      color: rgba(186, 194, 230, 0.72);
       font-weight: 700;
       letter-spacing: 0.06em;
+      font-size: 10px;
     }
 
     .midi-log-rows {
@@ -278,59 +413,225 @@
 
     .midi-log-row {
       display: grid;
-      grid-template-columns: 20px 1fr 24px;
-      gap: 2px;
+      grid-template-columns: 28px 1fr 30px;
+      gap: 4px;
       font-size: 10px;
-      line-height: 1.25;
-      color: var(--orb-ink);
+      line-height: 1.2;
+      color: #E6EAFF;
       opacity: 0.92;
     }
 
+    /* Recessed Progression Timeline Rail */
+    .prog-rail-wrap {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px;
+      background: var(--orb-panel-alt);
+      border: 1px solid var(--orb-line);
+      border-radius: 11px;
+      box-shadow: inset 0 2px 5px rgba(32, 22, 70, 0.08);
+      height: 40px;
+      flex-shrink: 0;
+    }
+
+    .mirage-shell[data-theme="night"] .prog-rail-wrap {
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+
     .prog-bar {
+      flex: 1;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 5px;
+      gap: 4px;
+      min-width: 0;
     }
 
     .prog-slot {
       position: relative;
-      background: var(--orb-panel);
-      border: 1px solid var(--orb-line);
-      border-radius: 5px;
-      padding: 5px 6px;
+      height: 32px;
+      background: color-mix(in srgb, var(--orb-panel) 75%, transparent);
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 2px 5px;
       display: flex;
       flex-direction: column;
       align-items: flex-start;
+      justify-content: center;
+      line-height: 1.1;
       cursor: pointer;
       touch-action: manipulation;
       -webkit-touch-callout: none;
-      transition: border-color 0.1s, background 0.1s;
+      transition: border-color 0.1s, background 0.1s, box-shadow 0.1s;
     }
 
     .prog-slot.playing {
-      border-color: var(--orb-accent);
-      background: var(--orb-accent-soft);
+      border-color: color-mix(in srgb, var(--orb-accent) 60%, transparent);
+      background: var(--orb-panel);
+      box-shadow: 0 1px 4px color-mix(in srgb, var(--orb-accent) 18%, transparent);
     }
 
     .prog-slot.selected {
       box-shadow: inset 0 0 0 1.5px var(--orb-accent);
+      background: var(--orb-panel);
     }
 
-    .chord-deck {
+    .prog-slot.armed {
+      border-color: var(--orb-spice) !important;
+      background: color-mix(in srgb, var(--orb-spice) 14%, var(--orb-panel)) !important;
+      animation: pulseArm 1.1s ease-in-out infinite;
+    }
+
+    .prog-rail-ctrls {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .prog-ctrl-btn {
+      height: 32px;
+      padding: 0 6px;
+      border-radius: 8px;
+      border: 1px solid var(--orb-line);
+      background: var(--orb-panel);
+      color: var(--orb-muted);
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .prog-ctrl-btn.active {
+      background: var(--orb-accent);
+      border-color: var(--orb-accent);
+      color: #FFFFFF;
+    }
+
+    /* Dual-Deck Middle Bay (Chords ⇄ Perform) */
+    .deck-bay {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .deck-rail {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      min-height: 30px;
+    }
+
+    .deck-seg {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px;
+      background: var(--orb-panel-alt);
+      border: 1px solid var(--orb-line);
+      border-radius: 9px;
+      box-shadow: inset 0 1px 3px rgba(32, 22, 70, 0.08);
+      flex-shrink: 0;
+    }
+
+    .deck-seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--orb-muted);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      touch-action: manipulation;
+      white-space: nowrap;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .deck-seg-btn.active {
+      background: var(--orb-panel);
+      color: var(--orb-ink);
+      box-shadow: 0 1px 3px rgba(38, 28, 80, 0.12);
+    }
+
+    .perform-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--orb-muted);
+      opacity: 0.3;
+      display: inline-block;
+    }
+
+    .perform-dot.live {
+      background: var(--orb-sakura);
+      opacity: 1;
+      box-shadow: 0 0 6px var(--orb-sakura);
+    }
+
+    .scene-bar {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .scene-btn {
+      height: 28px;
+      padding: 0 7px;
+      border-radius: 8px;
+      border: 1px solid var(--orb-line);
+      background: var(--orb-panel);
+      color: var(--orb-muted);
+      font-size: 10.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-touch-callout: none;
+      white-space: nowrap;
+      transition: background 0.1s ease, border-color 0.1s ease, color 0.1s ease, transform 0.05s ease;
+    }
+
+    .scene-btn:active {
+      transform: scale(0.95);
+    }
+
+    .scene-btn.active {
+      background: var(--orb-accent);
+      border-color: var(--orb-accent);
+      color: #FFFFFF;
+    }
+
+    .chord-deck,
+    .perform-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
+      gap: 7px;
+      padding-bottom: 3px;
       touch-action: none;
       -webkit-touch-callout: none;
     }
 
-    .chord-pad {
+    .chord-pad,
+    .perform-pad {
       position: relative;
-      height: 56px;
+      height: 66px;
       background: var(--orb-panel);
       border: 1px solid var(--orb-line-strong);
-      border-radius: 6px;
-      padding: 6px 7px;
+      border-radius: 11px;
+      padding: 7px 6px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -338,16 +639,47 @@
       cursor: pointer;
       touch-action: none;
       -webkit-touch-callout: none;
-      transition: transform 0.05s ease, border-color 0.08s ease;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.90), 0 3px 0 var(--orb-key-lip), 0 5px 12px rgba(38, 28, 80, 0.07);
+      transition: transform 0.05s ease, box-shadow 0.06s ease, border-color 0.08s ease, background 0.08s ease;
+    }
+
+    .mirage-shell[data-theme="night"] .chord-pad,
+    .mirage-shell[data-theme="night"] .perform-pad {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 3px 0 #07060F, 0 5px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    .chord-pad::before {
+      content: "";
+      position: absolute;
+      left: 7px;
+      bottom: 10px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--orb-accent);
+      opacity: 0.45;
+      pointer-events: none;
+      z-index: 1;
     }
 
     .chord-pad.spicy {
-      border-color: color-mix(in srgb, var(--orb-spice) 50%, var(--orb-line));
-      background: color-mix(in srgb, var(--orb-spice-soft) 45%, var(--orb-panel));
+      border-color: color-mix(in srgb, var(--orb-spice) 48%, var(--orb-line));
+      background: linear-gradient(180deg, color-mix(in srgb, var(--orb-spice-soft) 55%, var(--orb-panel)) 0%, var(--orb-panel) 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 3px 0 color-mix(in srgb, var(--orb-spice) 28%, var(--orb-key-lip)), 0 5px 12px rgba(130, 60, 220, 0.08);
+    }
+
+    .chord-pad.spicy::before {
+      background: var(--orb-spice);
+      opacity: 0.85;
+    }
+
+    .chord-pad.active,
+    .perform-pad:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--orb-key-lip);
     }
 
     .chord-pad.active {
-      transform: scale(0.97);
       border-color: var(--orb-accent);
       background: var(--orb-accent-soft);
     }
@@ -363,87 +695,173 @@
       right: 0;
       bottom: 0;
       height: 0%;
-      background: color-mix(in srgb, var(--orb-accent) 20%, transparent);
+      background: linear-gradient(0deg, color-mix(in srgb, var(--orb-accent) 26%, transparent) 0%, color-mix(in srgb, var(--orb-accent) 10%, transparent) 100%);
       pointer-events: none;
       transition: height 0.04s linear;
     }
 
     .chord-pad.spicy .pad-vel-fill {
-      background: color-mix(in srgb, var(--orb-spice) 22%, transparent);
+      background: linear-gradient(0deg, color-mix(in srgb, var(--orb-spice) 28%, transparent) 0%, color-mix(in srgb, var(--orb-spice) 10%, transparent) 100%);
+    }
+
+    .pad-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 2px;
+      width: 100%;
+      z-index: 1;
     }
 
     .pad-roman {
-      font-size: 9.5px;
+      font-size: 10px;
       font-weight: 700;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.015em;
       color: var(--orb-muted);
-      padding-right: 30px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      min-width: 0;
       z-index: 1;
     }
 
     .pad-name {
-      font-size: 14px;
+      font-size: 15.5px;
       font-weight: 800;
       color: var(--orb-ink);
-      letter-spacing: -0.01em;
+      letter-spacing: -0.02em;
+      padding-left: 11px;
+      line-height: 1.05;
       z-index: 1;
     }
 
     .pad-hint {
-      position: absolute;
-      top: 6px;
-      right: 5px;
-      font-size: 8px;
+      flex-shrink: 0;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
       color: var(--orb-muted);
-      opacity: 0.7;
+      opacity: 0.72;
+      white-space: nowrap;
       z-index: 1;
+    }
+
+    .perform-pad {
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 2px;
+      padding: 6px 5px;
+      color: var(--orb-ink);
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .perform-pad .sub {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--orb-muted);
+      line-height: 1.1;
+    }
+
+    .perform-pad.active {
+      background: var(--orb-accent);
+      border-color: var(--orb-accent);
+      color: #FFFFFF;
+      transform: translateY(1px);
+      box-shadow: 0 2px 0 color-mix(in srgb, var(--orb-accent) 60%, #1E1B4B), 0 4px 12px color-mix(in srgb, var(--orb-accent) 26%, transparent);
+    }
+
+    .perform-pad.active .sub {
+      color: rgba(255, 255, 255, 0.86);
+    }
+
+    .perform-pad.spark-pad {
+      background: linear-gradient(180deg, color-mix(in srgb, var(--orb-spice-soft) 72%, var(--orb-panel)) 0%, var(--orb-panel) 100%);
+      border-color: color-mix(in srgb, var(--orb-spice) 45%, var(--orb-line));
+      color: var(--orb-spice);
+    }
+
+    .perform-pad.glitch-live,
+    .perform-pad.fx-pad.active {
+      background: var(--orb-rec);
+      border-color: var(--orb-rec);
+      color: #FFFFFF;
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #9F1239, 0 0 14px color-mix(in srgb, var(--orb-rec) 38%, transparent);
+    }
+
+    .perform-pad.glitch-live .sub,
+    .perform-pad.fx-pad.active .sub {
+      color: rgba(255, 255, 255, 0.90);
+    }
+
+    /* Expanded Sculpted Expressive Piano Ribbon */
+    .ribbon-rail {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 0 1px;
+      min-height: 28px;
     }
 
     .ribbon-wrap {
       position: relative;
-      height: 146px;
-      border-radius: 7px;
-      border: 1px solid var(--orb-line-strong);
+      flex: 1;
+      min-height: 196px;
+      max-height: 296px;
+      border-radius: 13px;
+      border: 1px solid var(--orb-line);
       background: var(--orb-panel-alt);
+      box-shadow: inset 0 2px 6px rgba(32, 22, 70, 0.09);
       overflow: hidden;
       touch-action: none;
       -webkit-touch-callout: none;
       display: flex;
-      gap: 2px;
-      padding: 3px;
+      gap: 3px;
+      padding: 4px 4px 7px 4px;
+    }
+
+    .mirage-shell[data-theme="night"] .ribbon-wrap {
+      box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.50);
     }
 
     .ribbon-key {
       position: relative;
       flex: 1;
-      background: var(--orb-key-white);
+      background: linear-gradient(180deg, var(--orb-key-white) 0%, color-mix(in srgb, var(--orb-panel-alt) 52%, var(--orb-key-white)) 100%);
       border: 1px solid var(--orb-line);
-      border-radius: 4px;
+      border-radius: 5px 5px 11px 11px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       align-items: center;
-      padding: 6px 1px 7px 1px;
+      padding: 10px 2px 10px 2px;
       pointer-events: none;
-      transition: background 0.05s ease, transform 0.05s ease;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 3px 0 var(--orb-key-lip), 0 4px 10px rgba(38, 28, 80, 0.06);
+      transition: background 0.11s ease, border-color 0.11s ease, transform 0.05s ease, box-shadow 0.05s ease;
+    }
+
+    .mirage-shell[data-theme="night"] .ribbon-key {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 3px 0 #07060F, 0 4px 10px rgba(0, 0, 0, 0.35);
     }
 
     .ribbon-key.chord-tone {
-      background: var(--orb-key-chord);
-      border-color: color-mix(in srgb, var(--orb-accent) 45%, var(--orb-line));
+      background: linear-gradient(180deg, color-mix(in srgb, var(--orb-accent-soft) 92%, var(--orb-key-white)) 0%, color-mix(in srgb, var(--orb-accent) 11%, var(--orb-key-white)) 100%);
+      border-color: color-mix(in srgb, var(--orb-accent) 44%, var(--orb-line));
     }
 
     .ribbon-key.root-tone {
-      border-bottom: 3px solid var(--orb-accent);
+      border-bottom: 3.5px solid var(--orb-accent);
     }
 
     .ribbon-key.active {
-      background: var(--orb-key-active) !important;
+      background: linear-gradient(180deg, var(--orb-accent-bright) 0%, var(--orb-key-active) 100%) !important;
       border-color: var(--orb-key-active) !important;
-      transform: scaleY(0.985);
+      transform: translateY(2.5px);
+      box-shadow: 0 1px 0 var(--orb-key-lip) !important;
     }
 
     .ribbon-key.active .key-note,
@@ -452,30 +870,49 @@
     }
 
     .key-dot {
-      width: 5px;
-      height: 5px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
       background: var(--orb-accent);
       opacity: 0;
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--orb-accent) 22%, transparent);
     }
 
     .ribbon-key.chord-tone .key-dot {
-      opacity: 0.85;
+      opacity: 0.92;
     }
 
     .ribbon-key.active .key-dot {
       background: #FFFFFF;
       opacity: 1;
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.85);
+    }
+
+    .ribbon-key.shimmer-intro.chord-tone {
+      animation: keyShimmer 1.05s ease-out both;
+    }
+
+    .ribbon-key.shimmer-intro.chord-tone:nth-child(2) { animation-delay: 0.08s; }
+    .ribbon-key.shimmer-intro.chord-tone:nth-child(3) { animation-delay: 0.16s; }
+    .ribbon-key.shimmer-intro.chord-tone:nth-child(4) { animation-delay: 0.24s; }
+    .ribbon-key.shimmer-intro.chord-tone:nth-child(5) { animation-delay: 0.32s; }
+    .ribbon-key.shimmer-intro.chord-tone:nth-child(6) { animation-delay: 0.40s; }
+
+    @keyframes keyShimmer {
+      0% { filter: brightness(1); box-shadow: inset 0 1px 0 rgba(255,255,255,0.92), 0 3px 0 var(--orb-key-lip); }
+      45% { filter: brightness(1.06); box-shadow: inset 0 0 18px color-mix(in srgb, var(--orb-accent) 34%, transparent), 0 3px 0 var(--orb-key-lip); }
+      100% { filter: brightness(1); box-shadow: inset 0 1px 0 rgba(255,255,255,0.92), 0 3px 0 var(--orb-key-lip); }
     }
 
     .ribbon-key.spicy-tone {
-      background: color-mix(in srgb, var(--orb-spice-soft) 72%, var(--orb-key-white));
-      border-color: color-mix(in srgb, var(--orb-spice) 60%, var(--orb-line));
+      background: linear-gradient(180deg, color-mix(in srgb, var(--orb-spice-soft) 92%, var(--orb-key-white)) 0%, color-mix(in srgb, var(--orb-spice) 12%, var(--orb-key-white)) 100%);
+      border-color: color-mix(in srgb, var(--orb-spice) 55%, var(--orb-line));
     }
 
     .ribbon-key.spicy-tone .key-dot {
       background: var(--orb-spice);
-      opacity: 0.9;
+      opacity: 0.95;
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--orb-spice) 22%, transparent);
     }
 
     .ribbon-key.spicy-tone .key-note {
@@ -483,168 +920,73 @@
     }
 
     .ribbon-key.spicy-tone.root-tone {
-      border-bottom: 3px solid var(--orb-spice);
+      border-bottom: 3.5px solid var(--orb-spice);
+    }
+
+    .ribbon-key.seq-echo {
+      background: linear-gradient(180deg, color-mix(in srgb, var(--orb-sakura) 18%, var(--orb-key-white)) 0%, color-mix(in srgb, var(--orb-spice) 20%, var(--orb-key-chord)) 100%);
+      border-color: var(--orb-sakura);
+    }
+
+    .ribbon-key.seq-echo .key-dot {
+      opacity: 1;
+      background: var(--orb-sakura);
+      transform: scale(1.25);
     }
 
     .key-note {
-      font-size: 11px;
-      font-weight: 700;
+      font-size: 14px;
+      font-weight: 800;
       color: var(--orb-ink);
       line-height: 1;
     }
 
     .key-deg {
-      font-size: 9px;
-      color: var(--orb-muted);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--orb-accent);
       line-height: 1;
-    }
-
-    .ribbon-vel-guide {
-      flex: 0 0 18px;
-      order: 99;
-      padding: 4px 1px;
-      pointer-events: none;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 9px;
-      font-weight: 700;
-      color: var(--orb-muted);
-      opacity: 0.8;
-    }
-
-    .ribbon-ripple {
-      position: absolute;
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(94,151,204,0.45) 60%, transparent 100%);
-      transform: translate(-50%, -50%) scale(0.4);
-      pointer-events: none;
-      z-index: 4;
-      animation: rippleOut 0.35s ease-out forwards;
-    }
-
-    @keyframes rippleOut {
-      0% { transform: translate(-50%, -50%) scale(0.35); opacity: 0.95; }
-      100% { transform: translate(-50%, -50%) scale(2.1); opacity: 0; }
-    }
-
-    .mod-strip {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 5px;
-      touch-action: none;
-      -webkit-touch-callout: none;
-    }
-
-    .mod-btn {
-      padding: 6px 4px;
-      border-radius: 5px;
-      border: 1px solid var(--orb-line-strong);
-      background: var(--orb-panel);
-      color: var(--orb-ink);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-align: center;
-      cursor: pointer;
-      touch-action: none;
-      -webkit-touch-callout: none;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 1px;
-    }
-
-    .mod-btn span.sub {
-      font-size: 9px;
-      font-weight: 500;
-      color: var(--orb-muted);
-    }
-
-    .mod-btn.active {
-      background: var(--orb-accent);
-      border-color: var(--orb-accent);
-      color: #FFFFFF;
-    }
-
-    .mod-btn.active span.sub {
-      color: rgba(255, 255, 255, 0.85);
-    }
-
-    .mod-btn.glitch-live {
-      background: var(--orb-rec);
-      border-color: var(--orb-rec);
-      color: #FFFFFF;
-    }
-
-    .mod-btn.glitch-live span.sub {
-      color: rgba(255, 255, 255, 0.9);
-    }
-
-    .scene-bar {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 5px;
-    }
-
-    .scene-btn {
-      padding: 5px 4px;
-      border-radius: 5px;
-      border: 1px solid var(--orb-line);
-      background: var(--orb-panel);
-      color: var(--orb-ink);
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.05em;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 1px;
-      cursor: pointer;
-      touch-action: manipulation;
-      -webkit-touch-callout: none;
-      transition: background 0.1s ease, border-color 0.1s ease, color 0.1s ease, transform 0.05s ease;
-    }
-
-    .scene-btn small {
-      font-size: 9px;
-      font-weight: 500;
-      color: var(--orb-muted);
-      letter-spacing: 0.02em;
-    }
-
-    .scene-btn:active {
-      transform: scale(0.96);
-    }
-
-    .scene-btn.active {
-      background: var(--orb-accent);
-      border-color: var(--orb-accent);
-      color: #FFFFFF;
-    }
-
-    .scene-btn.active small {
-      color: rgba(255, 255, 255, 0.85);
     }
 
     .ribbon-wrap.dense-15 .key-note {
       font-size: 10px;
     }
 
-    .ribbon-wrap:not(.dense-15) .key-note {
-      font-size: 13px;
+    .ribbon-wrap.dense-15 .key-dot {
+      width: 5px;
+      height: 5px;
     }
 
-    .ribbon-wrap:not(.dense-15) .key-deg {
+    .ribbon-vel-guide {
+      flex: 0 0 20px;
+      order: 99;
+      padding: 8px 1px 10px 1px;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
       font-size: 10px;
+      font-weight: 700;
+      color: var(--orb-muted);
+      opacity: 0.78;
     }
 
-    .ribbon-wrap:not(.dense-15) .key-dot {
-      width: 6px;
-      height: 6px;
+    .ribbon-ripple {
+      position: absolute;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(236,72,153,0.42) 55%, rgba(99,102,241,0.0) 100%);
+      transform: translate(-50%, -50%) scale(0.4);
+      pointer-events: none;
+      z-index: 4;
+      animation: rippleOut 0.42s ease-out forwards;
+    }
+
+    @keyframes rippleOut {
+      0% { transform: translate(-50%, -50%) scale(0.35); opacity: 0.95; }
+      100% { transform: translate(-50%, -50%) scale(2.4); opacity: 0; }
     }
 
     .btn-tech.reel-live {
@@ -658,28 +1000,86 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 5px 8px;
-      border-radius: 6px;
+      padding: 6px 10px;
+      border-radius: 10px;
       border: 1px solid var(--orb-rec);
       background: color-mix(in srgb, var(--orb-rec) 12%, var(--orb-panel));
     }
 
+    /* Voice Cartridges (SOUND & FX) */
+    .voice-tile {
+      position: relative;
+      min-height: 48px;
+      padding: 6px 4px;
+      border-radius: 10px;
+      border: 1px solid var(--orb-line);
+      background: var(--orb-panel);
+      color: var(--orb-ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 2.5px 0 var(--orb-key-lip);
+      transition: transform 0.06s ease, border-color 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .mirage-shell[data-theme="night"] .voice-tile {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 2.5px 0 #07060F;
+    }
+
+    .voice-tile:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--orb-key-lip);
+    }
+
+    .voice-tile svg {
+      width: 15px;
+      height: 15px;
+      stroke: var(--v-col, var(--orb-accent));
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .voice-tile.active {
+      border-color: var(--v-col, var(--orb-accent));
+      background: color-mix(in srgb, var(--v-col, var(--orb-accent)) 14%, var(--orb-panel));
+      color: var(--v-col, var(--orb-accent));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 2px 0 color-mix(in srgb, var(--v-col, var(--orb-accent)) 45%, var(--orb-key-lip)), 0 4px 12px color-mix(in srgb, var(--v-col, var(--orb-accent)) 22%, transparent);
+    }
+
+    /* Boutique Liquid-Fill Capsule Faders */
     .param-row {
       display: grid;
-      grid-template-columns: 92px 1fr 40px;
+      grid-template-columns: 94px 1fr 38px;
       align-items: center;
       gap: 8px;
-      font-size: 12px;
+      font-size: 11px;
     }
 
     input[type="range"].orb-slider {
+      --fill-pct: 50%;
       -webkit-appearance: none;
       appearance: none;
       width: 100%;
-      height: 6px;
-      background: var(--orb-line);
+      height: 22px;
+      background: linear-gradient(90deg,
+        color-mix(in srgb, var(--orb-accent) 82%, var(--orb-accent-bright)) 0%,
+        color-mix(in srgb, var(--orb-sakura) 38%, var(--orb-accent)) var(--fill-pct),
+        var(--orb-panel-alt) var(--fill-pct),
+        var(--orb-panel-alt) 100%);
+      border: 1px solid var(--orb-line);
       border-radius: 99px;
       outline: none;
+      padding: 0 2px;
+      box-shadow: inset 0 1px 3px rgba(32, 22, 70, 0.10);
+      cursor: pointer;
     }
 
     input[type="range"].orb-slider::-webkit-slider-thumb {
@@ -688,9 +1088,19 @@
       width: 18px;
       height: 18px;
       border-radius: 50%;
-      background: var(--orb-accent);
-      border: 2px solid var(--orb-panel);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      background: #FFFFFF;
+      border: 2px solid var(--orb-accent);
+      box-shadow: 0 2px 6px rgba(30, 22, 70, 0.24);
+      cursor: pointer;
+    }
+
+    input[type="range"].orb-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 2px solid var(--orb-accent);
+      box-shadow: 0 2px 6px rgba(30, 22, 70, 0.24);
       cursor: pointer;
     }
 
@@ -703,21 +1113,23 @@
     }
 
     .fx-pad {
-      height: 56px;
-      border-radius: 6px;
+      min-height: 44px;
+      border-radius: 10px;
       border: 1px solid var(--orb-line-strong);
-      background: var(--orb-panel-alt);
+      background: var(--orb-panel);
       color: var(--orb-ink);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 2px;
+      gap: 1px;
+      padding: 5px 6px;
       cursor: pointer;
       touch-action: none;
       -webkit-touch-callout: none;
       font-weight: 700;
-      font-size: 12px;
+      font-size: 11px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 2.5px 0 var(--orb-key-lip);
     }
 
     .fx-pad small {
@@ -727,18 +1139,21 @@
     }
 
     .fx-pad.active {
-      background: var(--orb-accent);
-      border-color: var(--orb-accent);
+      background: var(--orb-rec);
+      border-color: var(--orb-rec);
       color: #FFFFFF;
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #9F1239;
     }
 
     .fx-pad.active small {
-      color: rgba(255, 255, 255, 0.85);
+      color: rgba(255, 255, 255, 0.88);
     }
 
     .chord-pad > *,
-    .mod-btn > *,
+    .perform-pad > *,
     .fx-pad > *,
+    .voice-tile > *,
     .scene-btn > *,
     .prog-slot > *,
     .btn-tech > * {
@@ -746,13 +1161,14 @@
     }
 
     .pill-select {
-      background: var(--orb-panel-alt);
+      background: var(--orb-panel);
       border: 1px solid var(--orb-line);
       color: var(--orb-ink);
-      border-radius: 5px;
-      padding: 4px 7px;
-      font-size: 12px;
-      font-weight: 600;
+      border-radius: 8px;
+      min-height: 28px;
+      padding: 3px 7px;
+      font-size: 11px;
+      font-weight: 700;
       outline: none;
       touch-action: manipulation;
       -webkit-touch-callout: none;
@@ -770,20 +1186,13 @@
       box-shadow: 0 0 6px rgba(255, 255, 255, 0.85);
     }
 
-    .btn-tech.play-ready {
-      background: var(--orb-accent);
-      border-color: var(--orb-accent);
-      color: #FFFFFF;
-      animation: playCtaPulse 2.4s ease-in-out infinite;
-    }
-
     @keyframes playCtaPulse {
       0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--orb-accent) 42%, transparent); }
-      50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--orb-accent) 0%, transparent); }
+      50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--orb-accent) 0%, transparent); }
     }
 
     .btn-tech.disabled-dim {
-      opacity: 0.38;
+      opacity: 0.40;
     }
 
     .btn-tech.solo-live {
@@ -792,27 +1201,15 @@
       color: #FFFFFF;
     }
 
-    .stage-box.rec-live,
-    .ribbon-wrap.rec-live {
-      border-color: var(--orb-rec) !important;
-      box-shadow: 0 0 0 1px color-mix(in srgb, var(--orb-rec) 55%, transparent);
-    }
-
-    .prog-slot.armed {
-      border-color: var(--orb-spice) !important;
-      background: color-mix(in srgb, var(--orb-spice) 12%, var(--orb-panel)) !important;
-      animation: pulseArm 1.1s ease-in-out infinite;
-    }
-
     @keyframes pulseArm {
       0%, 100% { box-shadow: 0 0 0 1px color-mix(in srgb, var(--orb-spice) 55%, transparent); }
-      50% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--orb-spice) 15%, transparent); }
+      50% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--orb-spice) 18%, transparent); }
     }
 
     .prog-beat-bar {
       position: absolute;
-      left: 3px;
-      right: 3px;
+      left: 5px;
+      right: 5px;
       bottom: 2px;
       height: 2.5px;
       display: grid;
@@ -822,8 +1219,8 @@
     }
 
     .prog-beat-pip {
-      border-radius: 2px;
-      background: color-mix(in srgb, var(--orb-accent) 22%, transparent);
+      border-radius: 99px;
+      background: color-mix(in srgb, var(--orb-accent) 20%, transparent);
     }
 
     .prog-beat-pip.on {
@@ -832,56 +1229,41 @@
 
     .chord-pad.seq-active {
       border-color: var(--orb-accent);
-      box-shadow: inset 0 2.5px 0 0 var(--orb-accent);
-      background: color-mix(in srgb, var(--orb-accent) 10%, var(--orb-panel));
+      background: linear-gradient(180deg, color-mix(in srgb, var(--orb-accent) 14%, var(--orb-panel)) 0%, var(--orb-panel) 100%);
+      box-shadow: inset 0 2.5px 0 0 var(--orb-accent), 0 3px 0 color-mix(in srgb, var(--orb-accent) 42%, var(--orb-key-lip)), 0 6px 14px color-mix(in srgb, var(--orb-accent) 16%, transparent);
     }
 
     .chord-pad.spicy.seq-active {
       border-color: var(--orb-spice);
-      box-shadow: inset 0 2.5px 0 0 var(--orb-spice);
-      background: color-mix(in srgb, var(--orb-spice) 12%, var(--orb-panel));
+      background: linear-gradient(180deg, color-mix(in srgb, var(--orb-spice) 16%, var(--orb-panel)) 0%, var(--orb-panel) 100%);
+      box-shadow: inset 0 2.5px 0 0 var(--orb-spice), 0 3px 0 color-mix(in srgb, var(--orb-spice) 42%, var(--orb-key-lip)), 0 6px 14px color-mix(in srgb, var(--orb-spice) 18%, transparent);
     }
 
     .chord-pad.next-glow {
-      border-color: color-mix(in srgb, var(--orb-accent) 72%, var(--orb-line));
-      box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--orb-accent) 28%, transparent);
+      border-color: color-mix(in srgb, var(--orb-accent) 68%, var(--orb-line));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.90), 0 3px 0 color-mix(in srgb, var(--orb-accent) 26%, var(--orb-key-lip)), 0 0 0 1.5px color-mix(in srgb, var(--orb-accent) 22%, transparent);
     }
 
     .chord-pad.spicy.next-glow {
-      border-color: color-mix(in srgb, var(--orb-spice) 78%, var(--orb-line));
-      box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--orb-spice) 32%, transparent);
-    }
-
-    .ribbon-key {
-      transition: background 0.11s ease, border-color 0.11s ease, transform 0.05s ease;
-    }
-
-    .ribbon-key.seq-echo {
-      background: color-mix(in srgb, var(--orb-spice) 22%, var(--orb-key-chord));
-      border-color: var(--orb-spice);
-    }
-
-    .ribbon-key.seq-echo .key-dot {
-      opacity: 1;
-      background: var(--orb-spice);
-      transform: scale(1.25);
+      border-color: color-mix(in srgb, var(--orb-spice) 72%, var(--orb-line));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.90), 0 3px 0 color-mix(in srgb, var(--orb-spice) 30%, var(--orb-key-lip)), 0 0 0 1.5px color-mix(in srgb, var(--orb-spice) 26%, transparent);
     }
 
     .ribbon-hint-pill {
       position: absolute;
-      top: 24px;
+      bottom: 12px;
       left: 50%;
       transform: translateX(-50%);
-      background: color-mix(in srgb, var(--orb-ink) 88%, transparent);
-      color: var(--orb-panel);
+      background: color-mix(in srgb, var(--orb-oled) 88%, transparent);
+      color: #F4F2FF;
       font-size: 10px;
       font-weight: 700;
-      padding: 3px 10px;
+      padding: 4px 11px;
       border-radius: 99px;
       white-space: nowrap;
       pointer-events: none;
       z-index: 6;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+      box-shadow: 0 4px 14px rgba(18, 14, 42, 0.22);
       transition: opacity 0.25s ease;
     }
 
@@ -891,50 +1273,30 @@
 
     .vel-cursor {
       position: absolute;
-      right: 2px;
-      width: 11px;
-      height: 3px;
+      right: 3px;
+      width: 12px;
+      height: 3.5px;
       border-radius: 99px;
-      background: var(--orb-accent);
+      background: var(--orb-sakura);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.12s ease;
     }
 
     .keep-pill {
-      background: var(--orb-spice);
-      border: 1px solid var(--orb-spice);
+      background: var(--orb-mint);
+      border: 1px solid var(--orb-mint);
       color: #FFFFFF;
       border-radius: 99px;
-      padding: 1px 8px;
+      padding: 3px 9px;
+      min-height: 24px;
       font-size: 10px;
       font-weight: 800;
       cursor: pointer;
       animation: playCtaPulse 1.5s ease-in-out infinite;
     }
 
-    .edit-roll-pill {
-      position: absolute;
-      top: 4px;
-      right: 4px;
-      z-index: 5;
-      background: color-mix(in srgb, var(--orb-panel) 92%, transparent);
-      border: 1px solid var(--orb-accent);
-      color: var(--orb-accent);
-      border-radius: 99px;
-      padding: 2px 8px;
-      font-size: 9px;
-      font-weight: 800;
-      letter-spacing: 0.05em;
-      cursor: pointer;
-      touch-action: manipulation;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
-    }
-
-    .edit-roll-pill:active {
-      transform: scale(0.95);
-    }
-
+    /* Toy Piano Roll Styles */
     .roll-bar-strip {
       display: grid;
       grid-template-columns: repeat(8, 1fr);
@@ -945,10 +1307,10 @@
 
     .roll-bar-cell {
       position: relative;
-      height: 40px;
+      height: 42px;
       background: var(--orb-panel);
       border: 1px solid var(--orb-line);
-      border-radius: 5px;
+      border-radius: 8px;
       padding: 3px 2px;
       display: flex;
       flex-direction: column;
@@ -963,10 +1325,11 @@
     .roll-bar-cell.in-view {
       border-color: var(--orb-accent);
       background: var(--orb-accent-soft);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--orb-accent) 30%, transparent);
     }
 
     .roll-bar-cell.playing {
-      box-shadow: inset 0 0 0 1.5px var(--orb-accent);
+      box-shadow: inset 0 0 0 1.5px var(--orb-accent), 0 0 8px color-mix(in srgb, var(--orb-accent) 26%, transparent);
     }
 
     .roll-bar-cell.spicy-bar {
@@ -974,7 +1337,7 @@
     }
 
     .roll-bar-num {
-      font-size: 9px;
+      font-size: 10px;
       font-weight: 800;
       color: var(--orb-muted);
       line-height: 1;
@@ -985,7 +1348,7 @@
     }
 
     .roll-bar-chord {
-      font-size: 8.5px;
+      font-size: 10px;
       font-weight: 700;
       color: var(--orb-ink);
       line-height: 1;
@@ -993,10 +1356,11 @@
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      letter-spacing: -0.03em;
     }
 
     .roll-bar-pip {
-      width: 12px;
+      width: 14px;
       height: 3px;
       border-radius: 99px;
       background: var(--orb-line);
@@ -1010,14 +1374,37 @@
       background: var(--orb-rec);
     }
 
+    .roll-seg-group {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--orb-line);
+      border-radius: 9px;
+      background: var(--orb-panel);
+      overflow: hidden;
+      height: 30px;
+    }
+
+    .roll-seg-group .btn-tech {
+      border: none;
+      border-radius: 0;
+      min-height: 28px;
+      padding: 2px 7px;
+      font-size: 10px;
+    }
+
+    .roll-seg-group .btn-tech + .btn-tech {
+      border-left: 1px solid var(--orb-line);
+    }
+
     .toy-roll-wrap {
       position: relative;
       flex: 1 1 0%;
       min-height: 290px;
       background: var(--orb-panel);
       border: 1px solid var(--orb-line-strong);
-      border-radius: 7px;
+      border-radius: 12px;
       overflow: hidden;
+      box-shadow: inset 0 2px 6px rgba(32, 22, 70, 0.06);
       touch-action: none;
       overscroll-behavior: none;
       -webkit-touch-callout: none;
@@ -1034,15 +1421,15 @@
       position: absolute;
       pointer-events: none;
       z-index: 8;
-      background: color-mix(in srgb, var(--orb-ink) 92%, transparent);
-      color: var(--orb-panel);
+      background: color-mix(in srgb, var(--orb-oled) 92%, transparent);
+      color: #F4F2FF;
       font-size: 10px;
-      font-weight: 800;
-      padding: 2px 8px;
+      font-weight: 700;
+      padding: 3px 9px;
       border-radius: 99px;
       white-space: nowrap;
       transform: translate(-50%, -100%);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.24);
       transition: opacity 0.1s ease;
     }
 
@@ -1055,17 +1442,19 @@
     }
 
     .roll-dock .btn-tech {
-      min-height: 34px;
-      padding: 4px 7px;
-      font-size: 10px;
+      min-height: 38px;
+      padding: 4px 8px;
+      border-radius: 9px;
+      font-size: 10.5px;
     }
 
+    /* Export / Tempo / Session Modal Sheets */
     .reel-mini-preview {
       width: 82px;
       height: 146px;
-      border-radius: 5px;
+      border-radius: 8px;
       border: 1px solid var(--orb-line-strong);
-      background: var(--orb-bg);
+      background: var(--orb-oled);
       flex-shrink: 0;
       display: block;
     }
@@ -1074,8 +1463,8 @@
       background: var(--orb-panel-alt);
       border: 1px solid var(--orb-line);
       color: var(--orb-ink);
-      border-radius: 5px;
-      padding: 4px 7px;
+      border-radius: 8px;
+      padding: 6px 9px;
       font-size: 11px;
       font-weight: 600;
       outline: none;
@@ -1086,11 +1475,13 @@
       border-color: var(--orb-accent);
     }
 
-    .reel-modal-backdrop {
+    .reel-modal-backdrop,
+    .sheet-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(12, 16, 24, 0.72);
-      backdrop-filter: blur(4px);
+      background: rgba(14, 12, 26, 0.56);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1098,48 +1489,58 @@
       z-index: 80;
     }
 
-    .reel-modal-card {
+    .reel-modal-card,
+    .sheet-card {
       width: 100%;
-      max-width: 340px;
+      max-width: 372px;
+      max-height: 88dvh;
+      overflow-y: auto;
       background: var(--orb-panel);
       border: 1px solid var(--orb-line-strong);
-      border-radius: 10px;
-      padding: 12px;
+      border-radius: 16px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      gap: 10px;
+      box-shadow: 0 18px 44px rgba(10, 8, 28, 0.34);
     }
 
     .reel-modal-video {
       width: 100%;
       max-height: 390px;
-      border-radius: 6px;
-      background: #0D121B;
+      border-radius: 10px;
+      background: var(--orb-oled);
       border: 1px solid var(--orb-line);
       object-fit: contain;
     }
 
+    .key-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
     .toast-bar {
       position: fixed;
-      top: 6px;
+      top: 8px;
       left: 50%;
       transform: translateX(-50%) translateY(-10px);
-      background: var(--orb-ink);
-      color: var(--orb-panel);
-      padding: 6px 13px;
+      background: var(--orb-oled);
+      color: #F4F2FF;
+      border: 1px solid rgba(168, 178, 255, 0.28);
+      padding: 6px 14px;
       border-radius: 99px;
       font-size: 11px;
       font-weight: 700;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.16s ease, transform 0.16s ease;
-      z-index: 90;
+      z-index: 95;
       white-space: nowrap;
       max-width: 92vw;
       overflow: hidden;
       text-overflow: ellipsis;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+      box-shadow: 0 6px 18px rgba(12, 10, 28, 0.32);
     }
 
     .toast-bar.show {
@@ -1155,45 +1556,438 @@
 <body>
   <div id="mirageShell" class="mirage-shell" data-theme="ice">
     <main id="mirageFrame" class="mirage-frame">
-      <!-- Top Studio Header -->
-      <header class="flex items-center justify-between gap-1.5 px-0.5">
-        <div class="flex items-center gap-1.5 min-w-0">
-          <h1 class="text-sm font-extrabold tracking-[0.24em] uppercase m-0 leading-none">MIRAGE</h1>
-          <button id="btnHeaderReel" class="btn-tech py-0.5 px-2 text-[10px] mono whitespace-nowrap" title="Record a 9:16 visual Reel video">
-            <span id="headerReelDot" class="rec-dot"></span><span>REEL</span>
-          </button>
-        </div>
-        <div class="flex items-center gap-1.5">
-          <select id="packSelect" class="pill-select mono text-[11px]" aria-label="Song Preset Pack">
-            <option value="blankCanvas">00 + NEW CANVAS</option>
-            <option value="mirageSnow" selected>01 MIRAGE SNOW</option>
-            <option value="royalRush">02 ROYAL RUSH</option>
-            <option value="glassPrism">03 GLASS PRISM</option>
-            <option value="candyGlitch">04 CANDY GLITCH</option>
+      <!-- Zone 1a: Clean Studio Header -->
+      <header class="flex items-center justify-between gap-1 px-0.5">
+        <h1 class="brand-logo shrink-0" style="font-size: 14px; letter-spacing: 0.14em;"><span class="brand-star">&#10022;</span>MIRAGE</h1>
+        <div class="flex items-center gap-1 min-w-0">
+          <select id="packSelect" class="pill-select text-[10.5px] px-1.5 max-w-[126px] truncate" aria-label="Song Preset Pack">
+            <option value="blankCanvas">00 + New Canvas</option>
+            <option value="mirageSnow" selected>01 Mirage Snow</option>
+            <option value="royalRush">02 Royal Rush</option>
+            <option value="glassPrism">03 Glass Prism</option>
+            <option value="candyGlitch">04 Candy Glitch</option>
           </select>
-          <button id="themeToggle" class="btn-tech mono px-2 py-1 text-[11px]" title="Toggle Ice / Night Studio Theme" aria-label="Toggle Theme">ICE</button>
+          <button id="btnHeaderReel" class="btn-tech py-0.5 px-2 text-[10.5px] whitespace-nowrap" title="Open 9:16 Reel, Audio Export &amp; Cloud Saves">
+            <span id="headerReelDot" class="rec-dot"></span><span>Reel</span>
+          </button>
+          <button id="themeToggle" class="btn-tech icon-btn" title="Toggle Light / Dark Theme" aria-label="Toggle Theme">&#9788;</button>
+          <button id="btnSessionMenu" class="btn-tech icon-btn" title="Session Settings &amp; Clear" aria-label="Session Settings">&#8943;</button>
         </div>
       </header>
 
-      <!-- Transport & Musical Controls (Single Crisp Mobile Row) -->
-      <section class="panel px-1.5 py-1.5 flex items-center justify-between gap-1 flex-nowrap">
-        <div class="flex items-center gap-1">
-          <button id="btnPlay" class="btn-tech play-ready px-2 py-1 min-w-[58px] text-[11px]" aria-label="Play or Pause">
-            <span id="playIcon">&#9654;</span><span id="playText">PLAY</span>
+      <!-- Zone 1b: Streamlined Transport Row -->
+      <section class="panel px-2 py-1.5 flex items-center justify-between gap-1.5 flex-nowrap">
+        <div class="flex items-center gap-1.5">
+          <button id="btnPlay" class="btn-tech play-ready px-3 py-1.5 min-w-[68px] text-[11.5px]" aria-label="Play or Pause">
+            <span id="playIcon">&#9654;</span><span id="playText">Play</span>
           </button>
-          <button id="btnRec" class="btn-tech px-2 py-1 text-[11px]" aria-label="Record Overdub">
-            <span id="recDotBtn" class="rec-dot"></span><span>REC</span>
+          <button id="btnRec" class="btn-tech px-2.5 py-1.5 text-[11.5px]" aria-label="Record Overdub">
+            <span id="recDotBtn" class="rec-dot"></span><span>Rec</span>
           </button>
-          <button id="btnUndo" class="btn-tech disabled-dim px-1.5 py-1 text-[11px]" title="Undo Last Recording or Edit" aria-label="Undo">&#8630;</button>
-          <button id="btnClear" class="btn-tech px-1.5 py-1 text-[10px] mono whitespace-nowrap" title="Tap to clear lead, tap again to clear all, hold for blank canvas" aria-label="Clear">CLR</button>
+          <button id="btnUndo" class="btn-tech disabled-dim icon-btn" style="min-height: 30px;" title="Undo Last Recording or Edit" aria-label="Undo">&#8630;</button>
         </div>
-        <div class="flex items-center gap-1 ml-auto">
-          <div class="flex items-center border border-[var(--orb-line)] rounded bg-[var(--orb-panel-alt)] overflow-hidden">
-            <button id="bpmDown" class="px-1.5 py-1 text-[11px] font-bold cursor-pointer bg-transparent border-0 text-[var(--orb-ink)]" aria-label="Decrease BPM">-</button>
-            <button id="bpmReadout" class="mono text-[11px] font-bold px-1 py-0.5 cursor-pointer bg-transparent border-0 text-[var(--orb-ink)] flex flex-col items-center leading-none" title="Tap repeatedly for Tap Tempo" aria-label="BPM Tap Tempo"><span id="bpmNum">134</span><span class="text-[7px] text-[var(--orb-muted)] tracking-wider">TAP</span></button>
-            <button id="bpmUp" class="px-1.5 py-1 text-[11px] font-bold cursor-pointer bg-transparent border-0 text-[var(--orb-ink)]" aria-label="Increase BPM">+</button>
+        <button id="btnTempoKey" class="btn-tech mono px-2.5 py-1.5 text-[11px] whitespace-nowrap" style="min-height: 30px;" title="Tap to adjust BPM, Tap Tempo, or Musical Key">
+          <span id="bpmBadgeNum">124</span><span>BPM</span><span style="opacity:0.45;">&middot;</span><span id="keyBadgeText">Eb</span><span style="font-size:10px;opacity:0.65;">&#9662;</span>
+        </button>
+      </section>
+
+      <div id="reelLiveBar" class="reel-live-bar hidden-view">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span class="rec-dot live"></span>
+          <span id="reelLiveLabel" class="mono text-[11px] font-bold truncate">REC 9:16 REEL // BAR 1/8</span>
+        </div>
+        <button id="btnStopReelBanner" class="btn-tech rec-active py-0.5 px-2 text-[10px] mono whitespace-nowrap">Stop &amp; Save</button>
+      </div>
+
+      <!-- Zone 2: Unified Inlaid Dark-Glass OLED Stage -->
+      <section id="stageGrid" class="oled-stage" aria-label="Live Audiovisual Stage">
+        <div class="oled-header">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span id="stageRecDot" class="rec-dot"></span>
+            <span id="stageStatus" class="oled-status mono">BAR 1.1 &middot; AbM9</span>
           </div>
-          <select id="keySelect" class="pill-select mono text-[11px] px-1.5 py-1" aria-label="Musical Key">
+          <div class="flex items-center gap-1 shrink-0">
+            <button id="rightVizToggle" class="oled-pill mono" title="Switch Aura Visualizer / MIDI Event Log">Aura &#8644; Log</button>
+            <button id="btnOpenRoll" class="oled-pill accent mono" title="Open Interactive Toy Piano Roll">&#10530; Roll</button>
+          </div>
+        </div>
+        <div class="oled-viewport" id="rollStageBox">
+          <div id="specPane" class="w-full h-full relative">
+            <canvas id="liveRollCanvas"></canvas>
+          </div>
+          <div id="logPane" class="midi-log-box hidden-view">
+            <div class="midi-log-header mono">
+              <span>NO. / MIDI</span>
+              <span class="flex items-center gap-1"><span id="logRecDot" class="rec-dot"></span>REC</span>
+            </div>
+            <div id="midiLogRows" class="midi-log-rows mono"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mode Switcher -->
+      <nav class="mode-tabs" role="tablist" aria-label="Instrument Modes">
+        <button id="tabPlay" class="mode-tab active" role="tab" aria-selected="true">PLAY</button>
+        <button id="tabRoll" class="mode-tab" role="tab" aria-selected="false">ROLL</button>
+        <button id="tabSound" class="mode-tab" role="tab" aria-selected="false">SOUND &amp; FX</button>
+      </nav>
+
+      <!-- ===================== VIEW 1: BREATHABLE 5-ZONE PLAY INSTRUMENT ===================== -->
+      <section id="viewPlay" class="flex flex-col gap-2.5 flex-1 min-h-0">
+        <!-- Zone 3: Recessed Progression Timeline Rail -->
+        <div id="progRailWrap" class="prog-rail-wrap">
+          <div id="progBar" class="prog-bar" aria-label="Bar Progression Timeline"></div>
+          <div class="prog-rail-ctrls">
+            <button id="btnBankToggle" class="prog-ctrl-btn mono" title="Switch visible bars between 1–4 and 5–8">1&ndash;4</button>
+            <button id="btnLoopLock" class="prog-ctrl-btn mono" title="Cycle loop range: 8 Bars / Bars 1–4 / Bars 5–8">&#8635; 8B</button>
+          </div>
+        </div>
+
+        <!-- Zone 4: Dual-Deck Middle Bay (Chords ⇄ Perform FX) -->
+        <div id="middleDeckBay" class="deck-bay">
+          <div class="deck-rail">
+            <div class="deck-seg" role="tablist" aria-label="Pad Deck Mode">
+              <button id="btnDeckChords" class="deck-seg-btn active" role="tab" aria-selected="true">Chords</button>
+              <button id="btnDeckPerform" class="deck-seg-btn" role="tab" aria-selected="false">Perform<span id="performLiveDot" class="perform-dot"></span></button>
+            </div>
+            <div id="deckChordsTools" class="flex items-center gap-1 min-w-0">
+              <div id="sceneBar" class="scene-bar" aria-label="Live Arrangement Scenes">
+                <button data-scene="soft" class="scene-btn">Mist</button>
+                <button data-scene="chop" class="scene-btn active">Chop</button>
+                <button data-scene="rush" class="scene-btn">Rush</button>
+                <button data-scene="glitch" class="scene-btn">Break</button>
+              </div>
+              <button id="btnSpiceBank" class="btn-tech py-0.5 px-1.5 text-[10px] whitespace-nowrap" style="min-height: 28px;" title="Cycle spice chord bank (A / B / C)">&#9733; A</button>
+            </div>
+            <div id="deckPerformTools" class="flex items-center gap-1 min-w-0 hidden-view">
+              <div id="voicingPills" class="flex items-center gap-1">
+                <button data-voice="chop" class="scene-btn active" style="padding:0 6px;">Stab</button>
+                <button data-voice="stride" class="scene-btn" style="padding:0 6px;">Stride</button>
+                <button data-voice="float" class="scene-btn" style="padding:0 6px;">Dream</button>
+                <button data-voice="strum" class="scene-btn" style="padding:0 6px;">Harp</button>
+              </div>
+              <button id="btnSoloMode" class="btn-tech py-0.5 px-1.5 text-[10px] whitespace-nowrap" style="min-height: 28px;" title="Mute preset lead so you can solo cleanly over the chords">Solo</button>
+            </div>
+          </div>
+
+          <div id="deckChordsPane">
+            <div id="chordDeck" class="chord-deck" aria-label="Expressive Chord Pads"></div>
+          </div>
+
+          <div id="deckPerformPane" class="hidden-view">
+            <div id="fxRack" class="perform-grid" aria-label="Live Performance &amp; Glitch Pads">
+              <button id="modGrace" class="perform-pad active">
+                <span>Flick</span>
+                <span class="sub">grace note</span>
+              </button>
+              <button id="modHarmony" class="perform-pad active">
+                <span id="modHarmonyLabel">Duet 6th</span>
+                <span id="modHarmonySub" class="sub">tap: 6th / oct</span>
+              </button>
+              <button id="btnSparkMelody" class="perform-pad spark-pad" title="Generate a fresh original melody over these chords">
+                <span>&#10022; Spark</span>
+                <span class="sub">new melody</span>
+              </button>
+              <button id="btnQuickFill" class="perform-pad spark-pad" title="Add a 32nd-note sparkle turnaround">
+                <span>+ Fill</span>
+                <span class="sub">32nd run</span>
+              </button>
+              <button id="modTape" class="perform-pad">
+                <span>Tape Dip</span>
+                <span class="sub">hold drop</span>
+              </button>
+              <button id="modStutter" class="perform-pad">
+                <span>Glitch 1/32</span>
+                <span class="sub">hold chop</span>
+              </button>
+              <button data-fx="stut16" class="perform-pad fx-pad">
+                <span>Bounce 1/16</span>
+                <span class="sub">hold loop</span>
+              </button>
+              <button data-fx="filter" class="perform-pad fx-pad">
+                <span>Radio Cut</span>
+                <span class="sub">lo-fi veil</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Zone 5: Expanded Sculpted Expressive Piano Ribbon -->
+        <div class="flex flex-col gap-2 flex-1 min-h-0">
+          <div class="ribbon-rail">
+            <div class="flex items-center gap-1 shrink-0">
+              <button id="btnQuickLeadVoice" class="btn-tech voice-chip py-0.5 px-2 text-[10.5px] whitespace-nowrap" style="min-height: 26px;" title="Cycle lead tone (Grand / Chime / Pixel / Harp / Vox / Bubble)">&#9834; Grand</button>
+              <div class="flex items-center border border-[var(--orb-line)] rounded-lg bg-[var(--orb-panel)] overflow-hidden" style="height: 26px;">
+                <button id="btnOctDown" class="px-1.5 text-[11px] font-bold cursor-pointer bg-transparent border-0 text-[var(--orb-ink)]" aria-label="Ribbon Octave Down">-</button>
+                <span id="octReadout" class="mono text-[10px] font-bold px-1">Oct 0</span>
+                <button id="btnOctUp" class="px-1.5 text-[11px] font-bold cursor-pointer bg-transparent border-0 text-[var(--orb-ink)]" aria-label="Ribbon Octave Up">+</button>
+              </div>
+              <button id="btnRibbonDensity" class="btn-tech py-0.5 px-1.5 text-[10px] whitespace-nowrap" style="min-height: 26px;" title="Toggle 6-key Easy mode vs 12-key 2-octave Pro sweep">6 Keys</button>
+            </div>
+            <div class="flex items-center gap-1 min-w-0">
+              <button id="btnKeepRun" class="keep-pill hidden-view whitespace-nowrap">+ Keep</button>
+              <button id="btnQuantize" class="btn-tech disabled-dim py-0.5 px-1.5 text-[10px] whitespace-nowrap" style="min-height: 26px;" title="Quantize played or recorded notes to 1/16 grid (tap again for 1/8)">Quant</button>
+              <span id="ribbonReadout" class="mono text-[10px] font-bold text-[var(--orb-accent)] whitespace-nowrap">Swipe &#10024;</span>
+            </div>
+          </div>
+          <div id="flourishRibbon" class="ribbon-wrap" aria-label="Expressive Velocity Piano Ribbon">
+            <div class="ribbon-vel-guide mono">
+              <span>HI</span>
+              <span>MID</span>
+              <span>LO</span>
+              <div id="velCursor" class="vel-cursor"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== VIEW 2: ACCESSIBLE TOY PIANO ROLL ===================== -->
+      <section id="viewRoll" class="flex flex-col gap-1.5 hidden-view flex-1 min-h-0" aria-label="Interactive Toy Piano Roll">
+        <!-- Row 1: 8-Bar Focus Navigator -->
+        <div id="rollBarStrip" class="roll-bar-strip" aria-label="8-Bar Song Navigator"></div>
+
+        <!-- Row 2: De-Cramped Grid & Magic Co-Creation Toolbar -->
+        <div class="flex items-center justify-between gap-1 shrink-0">
+          <div class="flex items-center gap-1">
+            <div class="roll-seg-group" aria-label="Bar Span and Grid Resolution">
+              <button id="btnRollSpan" class="btn-tech mono whitespace-nowrap" title="Toggle 1-bar vs 2-bar view">1B</button>
+              <button id="btnRollGrid" class="btn-tech mono whitespace-nowrap" title="Toggle Easy 1/8 vs Pro 1/16 grid">1/8</button>
+            </div>
+            <button id="btnRollFold" class="btn-tech active py-1 px-1.5 text-[10px] whitespace-nowrap" style="min-height: 30px;" title="Toggle Chord-Safe Sweet rows vs 12-Key Chromatic">Sweet</button>
+            <button id="btnRollLeadVoice" class="btn-tech voice-chip py-1 px-1.5 text-[10px] whitespace-nowrap" style="min-height: 30px;" title="Cycle lead tone (Grand / Chime / Pixel / Harp / Vox / Bubble)">&#9834; Grand</button>
+          </div>
+          <div class="flex items-center gap-1">
+            <button id="btnRollSparkBar" class="btn-tech py-1 px-1.5 text-[10px] whitespace-nowrap" style="min-height: 30px;" title="Sketch a fresh 1-bar melody motif here">&#10022; Spark</button>
+            <button id="btnRollSpread" class="btn-tech py-1 px-1.5 text-[10px] whitespace-nowrap" style="min-height: 30px;" title="Spread this bar's melody shape across the 4-bar phrase, auto-mapped to every chord">&#8635; Spread</button>
+            <button id="btnRollQuant" class="btn-tech disabled-dim py-1 px-1.5 text-[10px] whitespace-nowrap" style="min-height: 30px;" title="Snap notes to beat (or Keep recent live run)">Snap</button>
+          </div>
+        </div>
+
+        <!-- Row 3: Interactive Folded Toy Piano Roll Canvas -->
+        <div id="toyRollWrap" class="toy-roll-wrap">
+          <canvas id="toyRollCanvas"></canvas>
+          <div id="rollHudPill" class="roll-hud-pill mono hidden-view">Eb5 &middot; 1.1</div>
+          <div id="rollHintPill" class="ribbon-hint-pill">Tap to draw &middot; Tap note to erase &middot; Drag right to hold &#10024;</div>
+        </div>
+
+        <!-- Row 4: Tactile Bottom Thumb Dock -->
+        <div id="rollDock" class="roll-dock">
+          <div class="flex items-center border border-[var(--orb-line)] rounded-[9px] bg-[var(--orb-panel)] overflow-hidden" style="min-height: 38px;">
+            <button id="btnRollOctDown" class="px-2 py-1 text-[12px] font-bold cursor-pointer bg-transparent border-0 text-[var(--orb-ink)]" aria-label="Roll Octave Down">-</button>
+            <span id="rollOctReadout" class="mono text-[10px] font-bold px-1">Oct 0</span>
+            <button id="btnRollOctUp" class="px-2 py-1 text-[12px] font-bold cursor-pointer bg-transparent border-0 text-[var(--orb-ink)]" aria-label="Roll Octave Up">+</button>
+          </div>
+          <button id="btnRollFlow" class="btn-tech whitespace-nowrap" title="Smoothly connect melody notes into singing piano legato">&#12336; Flow</button>
+          <button id="btnRollDuet" class="btn-tech whitespace-nowrap" title="Toggle auto 6th / Octave harmony on melody">&#9835; Duet</button>
+          <button id="btnRollLoopBar" class="btn-tech whitespace-nowrap" title="Loop just the visible bar(s) while editing">&#8635; Loop 1B</button>
+          <button id="btnRollFollow" class="btn-tech active whitespace-nowrap" title="Auto-follow playback bar-by-bar (pauses while touching)">&#9678; Follow</button>
+        </div>
+      </section>
+
+      <!-- ===================== VIEW 3: SOUND & FX (3 CLEAN CARDS ABOVE THE FOLD) ===================== -->
+      <section id="viewSound" class="flex flex-col gap-2.5 hidden-view">
+        <!-- Card 1: Instrument Voice Cartridges -->
+        <div class="panel p-3 flex flex-col gap-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-extrabold tracking-wide text-[var(--orb-ink)]">Instrument Voices</span>
+            <span id="voicePairReadout" class="mono text-[10px] font-bold text-[var(--orb-accent)] whitespace-nowrap">Grand + Grand</span>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <span class="mono text-[10px] font-bold tracking-wider text-[var(--orb-muted)]">CHORDS &amp; BASS</span>
+            <div class="grid grid-cols-4 gap-1.5" id="chordVoiceBtns">
+              <button data-cvoice="grand" class="voice-tile active" style="--v-col:#6366F1;"><span>Grand</span></button>
+              <button data-cvoice="felt" class="voice-tile" style="--v-col:#D97706;"><span>Felt</span></button>
+              <button data-cvoice="glass" class="voice-tile" style="--v-col:#0891B2;"><span>Glass</span></button>
+              <button data-cvoice="cloud" class="voice-tile" style="--v-col:#A855F7;"><span>Cloud</span></button>
+            </div>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <span class="mono text-[10px] font-bold tracking-wider text-[var(--orb-muted)]">LEAD &amp; ROLL</span>
+            <div class="grid grid-cols-3 gap-1.5" id="leadVoiceBtns">
+              <button data-lvoice="grand" class="voice-tile active" style="--v-col:#6366F1;"><span>Grand</span></button>
+              <button data-lvoice="chime" class="voice-tile" style="--v-col:#0D9488;"><span>Chime</span></button>
+              <button data-lvoice="pixel" class="voice-tile" style="--v-col:#F43F5E;"><span>Pixel</span></button>
+              <button data-lvoice="harp" class="voice-tile" style="--v-col:#EA580C;"><span>Harp</span></button>
+              <button data-lvoice="vox" class="voice-tile" style="--v-col:#EC4899;"><span>Vox</span></button>
+              <button data-lvoice="bubble" class="voice-tile" style="--v-col:#0EA5E9;"><span>Bubble</span></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Tone Character & Liquid-Fill Faders -->
+        <div class="panel p-3 flex flex-col gap-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-extrabold tracking-wide text-[var(--orb-ink)]">Tone Character</span>
+            <span id="engineStatusLabel" class="mono text-[10px] font-bold text-[var(--orb-accent)] whitespace-nowrap">MIRAGE CONCERT HD</span>
+          </div>
+          <div class="grid grid-cols-4 gap-1.5" id="tonePresetBtns">
+            <button data-tone="prism" class="btn-tech active py-1 px-1 text-[10.5px]">Mirage HD</button>
+            <button data-tone="felt" class="btn-tech py-1 px-1 text-[10.5px]">Winter Felt</button>
+            <button data-tone="glass" class="btn-tech py-1 px-1 text-[10.5px]">Glass Box</button>
+            <button data-tone="vhs" class="btn-tech py-1 px-1 text-[10.5px]">VHS Dream</button>
+          </div>
+          <div class="param-row">
+            <span class="font-semibold text-[var(--orb-muted)] whitespace-nowrap">Chop Snap</span>
+            <input id="slChop" type="range" class="orb-slider" min="8" max="100" value="68" />
+            <span id="valChop" class="mono text-right font-bold">68%</span>
+          </div>
+          <div class="param-row">
+            <span class="font-semibold text-[var(--orb-muted)] whitespace-nowrap">Brightness</span>
+            <input id="slSparkle" type="range" class="orb-slider" min="10" max="100" value="76" />
+            <span id="valSparkle" class="mono text-right font-bold">76%</span>
+          </div>
+          <div class="param-row">
+            <span class="font-semibold text-[var(--orb-muted)] whitespace-nowrap">Hall Reverb</span>
+            <input id="slAir" type="range" class="orb-slider" min="0" max="100" value="48" />
+            <span id="valAir" class="mono text-right font-bold">48%</span>
+          </div>
+          <div class="param-row">
+            <span class="font-semibold text-[var(--orb-muted)] whitespace-nowrap">Touch Dyn</span>
+            <input id="slDyn" type="range" class="orb-slider" min="20" max="100" value="88" />
+            <span id="valDyn" class="mono text-right font-bold">88%</span>
+          </div>
+        </div>
+
+        <!-- Card 3: Texture, Drums, Bonus FX & Blueprints -->
+        <div class="panel p-3 flex flex-col gap-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-extrabold tracking-wide text-[var(--orb-ink)]">Texture, Drums &amp; Blueprints</span>
+            <button id="btnFxLatch" class="btn-tech py-0.5 px-2 text-[10px] mono" title="Toggle hold vs latch FX so you can solo on PLAY with FX active">FX: Hold</button>
+          </div>
+          <div class="param-row">
+            <span class="font-semibold text-[var(--orb-muted)] whitespace-nowrap">Music Box</span>
+            <input id="slBell" type="range" class="orb-slider" min="0" max="100" value="14" />
+            <span id="valBell" class="mono text-right font-bold">14%</span>
+          </div>
+          <div class="param-row">
+            <span class="font-semibold text-[var(--orb-muted)] whitespace-nowrap">Bass Glow</span>
+            <input id="slBass" type="range" class="orb-slider" min="0" max="100" value="16" />
+            <span id="valBass" class="mono text-right font-bold">16%</span>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-0.5">
+            <span class="font-semibold text-[11px] text-[var(--orb-muted)]">Active Layers</span>
+            <div class="flex items-center gap-1" id="layerMuteBtns">
+              <button data-layer="backing" class="btn-tech active py-1 px-2 text-[10.5px]">Chords</button>
+              <button data-layer="melody" class="btn-tech active py-1 px-2 text-[10.5px]">Lead</button>
+              <button data-layer="flourish" class="btn-tech active py-1 px-2 text-[10.5px]">Fills</button>
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-semibold text-[11px] text-[var(--orb-muted)]">Drum Groove</span>
+            <div class="flex items-center gap-1" id="drumModeBtns">
+              <button data-drum="off" class="btn-tech active py-1 px-2 text-[10.5px]">Off</button>
+              <button data-drum="skip" class="btn-tech py-1 px-2 text-[10.5px]">Skip</button>
+              <button data-drum="glitch" class="btn-tech py-1 px-2 text-[10.5px]">Glitch</button>
+              <button data-drum="hyper" class="btn-tech py-1 px-2 text-[10.5px]">Hyper</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5 pt-0.5">
+            <button data-fx="octup" class="fx-pad"><span>Oct +12</span><small>sparkle lift</small></button>
+            <button data-fx="cascade" class="fx-pad"><span>Arp Burst</span><small>32nd sparkle</small></button>
+          </div>
+          <div class="flex flex-col gap-1.5 pt-1 border-t border-[var(--orb-line)]">
+            <div class="flex items-center justify-between gap-2">
+              <span class="mono text-[10px] font-bold tracking-wider text-[var(--orb-muted)]">CHORD BLUEPRINTS</span>
+              <span class="mono text-[10px] text-[var(--orb-muted)] truncate" id="blueprintChordText"></span>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5" id="blueprintBtns">
+              <button data-bp="snow" class="btn-tech active py-1.5 text-[11px]">Snow Cutecore</button>
+              <button data-bp="royal" class="btn-tech py-1.5 text-[11px]">Royal Rush</button>
+              <button data-bp="prism" class="btn-tech py-1.5 text-[11px]">Prism Velvet</button>
+              <button data-bp="starlight" class="btn-tech py-1.5 text-[11px]">Starlight Lift</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Studio Export, 9:16 Reel & Cloud Sheet (Accessible from any tab via Header "Reel") -->
+    <div id="studioSheetModal" class="sheet-backdrop hidden-view" role="dialog" aria-modal="true" aria-label="Studio Export, 9:16 Reel and Cloud">
+      <div class="sheet-card">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold tracking-wide text-[var(--orb-ink)]">Studio Export &amp; Cloud</span>
+          <button id="btnCloseStudioSheet" class="btn-tech py-0.5 px-2.5 text-[10.5px]">Done</button>
+        </div>
+        <div class="mode-tabs" role="tablist" aria-label="Export and Cloud Tabs">
+          <button id="studioTabReel" class="mode-tab active" data-studiotab="reel" role="tab" aria-selected="true">9:16 Reel</button>
+          <button id="studioTabExport" class="mode-tab" data-studiotab="export" role="tab" aria-selected="false">Export</button>
+          <button id="studioTabCloud" class="mode-tab" data-studiotab="cloud" role="tab" aria-selected="false">Cloud</button>
+        </div>
+
+        <div id="studioPaneReel" class="flex flex-col gap-2.5">
+          <div class="flex items-start gap-2.5">
+            <canvas id="reelPreviewCanvas" width="180" height="320" class="reel-mini-preview" aria-label="Live 9:16 Reel Preview"></canvas>
+            <div class="flex-1 flex flex-col gap-1.5 min-w-0">
+              <div class="flex items-center gap-1 flex-wrap" id="reelStyleBtns">
+                <button data-reelstyle="snow" class="btn-tech active py-0.5 px-2 text-[10px]">Snow</button>
+                <button data-reelstyle="orb" class="btn-tech py-0.5 px-2 text-[10px]">Orb</button>
+                <button data-reelstyle="photo" class="btn-tech py-0.5 px-2 text-[10px]">Photo</button>
+              </div>
+              <input id="reelPhotoInput" type="file" accept="image/*" class="hidden-view" />
+              <div class="flex items-center gap-1 flex-wrap" id="reelArcBtns">
+                <button data-arc="8" class="btn-tech active py-0.5 px-1.5 text-[10px] mono">8 BAR</button>
+                <button data-arc="16" class="btn-tech py-0.5 px-1.5 text-[10px] mono">16 BAR</button>
+                <button data-arc="drop" class="btn-tech py-0.5 px-1.5 text-[10px] mono">AUTO DROP</button>
+              </div>
+              <input id="reelTitleInput" type="text" maxlength="24" placeholder="Track title (e.g. TOKYO SNOW)" class="reel-input" aria-label="Reel Track Title" />
+              <input id="reelHandleInput" type="text" maxlength="20" placeholder="@yourhandle" class="reel-input mono" aria-label="Reel Creator Handle" />
+              <button id="btnExportReel" class="btn-tech active py-2 w-full text-[11px]">
+                <span id="reelRecDot" class="rec-dot"></span><span id="reelBtnText">Record 9:16 Reel</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="studioPaneExport" class="hidden-view flex flex-col gap-2">
+          <p class="text-[11px] text-[var(--orb-muted)] m-0">Export your 8-bar arrangement with full multi-tone voices, velocity dynamics, and chord voicings.</p>
+          <div class="grid grid-cols-1 gap-2">
+            <button id="btnExportWav" class="btn-tech active py-2.5 text-[11.5px]">Render Studio Audio (.WAV)</button>
+            <button id="btnExportMidi" class="btn-tech py-2.5 text-[11.5px]">Export Standard MIDI (.MID)</button>
+            <button id="btnShareLoop" class="btn-tech py-2.5 text-[11.5px]">Copy Shareable MIRAGE Link</button>
+          </div>
+        </div>
+
+        <div id="studioPaneCloud" class="hidden-view flex flex-col gap-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span id="cloudUserLabel" class="mono text-[10.5px] text-[var(--orb-muted)] truncate">Not signed in</span>
+            <button id="btnGoogleAuth" class="btn-tech py-1 px-2.5 text-[10.5px] whitespace-nowrap">Sign in</button>
+          </div>
+          <div id="popupFallbackBanner" class="hidden-view rounded-lg border border-[var(--orb-line)] bg-[var(--orb-panel-alt)] px-2.5 py-2 text-[11px] flex items-center justify-between gap-2">
+            <span class="text-[var(--orb-muted)]">Sign-in popup blocked in preview.</span>
+            <a id="openInBrowserLink" href="#" target="_blank" rel="noopener noreferrer" class="font-bold underline text-[var(--orb-accent)] whitespace-nowrap">Open in Browser</a>
+          </div>
+          <div class="grid grid-cols-4 gap-1.5" id="saveSlots">
+            <button data-slot="0" class="btn-tech py-2 mono text-[11px]">S1</button>
+            <button data-slot="1" class="btn-tech py-2 mono text-[11px]">S2</button>
+            <button data-slot="2" class="btn-tech py-2 mono text-[11px]">S3</button>
+            <button data-slot="3" class="btn-tech py-2 mono text-[11px]">S4</button>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span id="slotActionHint" class="text-[11px] text-[var(--orb-muted)]">Tap a slot to save or load; press &amp; hold to overwrite.</span>
+            <button id="btnDeleteSlot" class="btn-tech py-1 px-2 text-[10px] hidden-view">Delete Slot</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tempo & Key Modal Sheet -->
+    <div id="tempoKeyModal" class="sheet-backdrop hidden-view" role="dialog" aria-modal="true" aria-label="Tempo and Musical Key">
+      <div class="sheet-card">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold tracking-wide text-[var(--orb-ink)]">Tempo &amp; Musical Key</span>
+          <button id="btnCloseTempoKey" class="btn-tech py-0.5 px-2.5 text-[10.5px]">Done</button>
+        </div>
+        <div class="flex items-center justify-between gap-2 p-2 rounded-xl border border-[var(--orb-line)] bg-[var(--orb-panel-alt)]">
+          <button id="bpmDown" class="btn-tech icon-btn" style="min-width: 42px; min-height: 40px; font-size: 16px;" aria-label="Decrease BPM">&minus;</button>
+          <button id="bpmReadout" class="mono cursor-pointer bg-transparent border-0 text-[var(--orb-ink)] flex flex-col items-center leading-none px-3 py-1" title="Tap repeatedly for Tap Tempo" aria-label="BPM Tap Tempo">
+            <span id="bpmNum" style="font-size: 26px; font-weight: 800;">124</span>
+            <span class="text-[10px] text-[var(--orb-muted)] tracking-wider mt-1">BPM &middot; TAP TEMPO</span>
+          </button>
+          <button id="bpmUp" class="btn-tech icon-btn" style="min-width: 42px; min-height: 40px; font-size: 16px;" aria-label="Increase BPM">+</button>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="mono text-[10px] font-bold tracking-wider text-[var(--orb-muted)]">MAJOR KEY</span>
+          <select id="keySelect" class="pill-select mono text-[11px]" aria-label="Musical Key">
             <option value="0">C</option>
             <option value="1">Db</option>
             <option value="2">D</option>
@@ -1208,366 +2002,55 @@
             <option value="11">B</option>
           </select>
         </div>
-      </section>
-
-      <div id="reelLiveBar" class="reel-live-bar hidden-view">
-        <div class="flex items-center gap-1.5 min-w-0">
-          <span class="rec-dot live"></span>
-          <span id="reelLiveLabel" class="mono text-[11px] font-bold truncate">REC 9:16 REEL // BAR 1/8</span>
-        </div>
-        <button id="btnStopReelBanner" class="btn-tech rec-active py-0.5 px-2 text-[10px] mono whitespace-nowrap">STOP &amp; SAVE</button>
+        <div id="quickKeyGrid" class="key-grid"></div>
       </div>
+    </div>
 
-      <!-- Live Audiovisual Stage (8-Bar MIDI Piano Roll + Spectrogram / Telemetry Log) -->
-      <section id="stageGrid" class="stage-grid" aria-label="Audiovisual MIDI Monitor">
-        <div class="stage-box" id="rollStageBox">
-          <canvas id="liveRollCanvas"></canvas>
-          <button id="btnOpenRoll" class="edit-roll-pill mono" title="Open interactive Toy Piano Roll">EDIT &#8599;</button>
-          <div class="stage-overlay-label bottom-right mono" id="stageStatus">BAR 1.1 // AbM9</div>
+    <!-- Session Settings Modal Sheet -->
+    <div id="sessionSheetModal" class="sheet-backdrop hidden-view" role="dialog" aria-modal="true" aria-label="Session Settings">
+      <div class="sheet-card">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold tracking-wide text-[var(--orb-ink)]">Session Settings</span>
+          <button id="btnCloseSessionSheet" class="btn-tech py-0.5 px-2.5 text-[10.5px]">Done</button>
         </div>
-        <div class="stage-box cursor-pointer" id="rightVizToggle" title="Tap to switch Spectrogram / MIDI Log">
-          <div id="specPane" class="w-full h-full relative">
-            <canvas id="specCanvas"></canvas>
-            <div class="stage-overlay-label mono flex items-center gap-1">
-              <span id="stageRecDot" class="rec-dot"></span><span>SPEC &harr; LOG</span>
-            </div>
-          </div>
-          <div id="logPane" class="midi-log-box hidden-view">
-            <div class="midi-log-header mono">
-              <span>NO. / MIDI</span>
-              <span class="flex items-center gap-1"><span id="logRecDot" class="rec-dot"></span>REC</span>
-            </div>
-            <div id="midiLogRows" class="midi-log-rows mono"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Mode Switcher (3 Focused Views: Live Play, Interactive Roll, Sound & FX) -->
-      <nav class="mode-tabs" role="tablist" aria-label="Instrument Modes">
-        <button id="tabPlay" class="mode-tab active" role="tab" aria-selected="true">PLAY</button>
-        <button id="tabRoll" class="mode-tab" role="tab" aria-selected="false">ROLL</button>
-        <button id="tabSound" class="mode-tab" role="tab" aria-selected="false">SOUND &amp; FX</button>
-      </nav>
-
-      <!-- ===================== VIEW 1: PLAY MODE ===================== -->
-      <section id="viewPlay" class="flex flex-col gap-2">
-        <div class="flex items-center justify-between gap-1 px-0.5">
-          <span class="mono text-[10px] font-bold tracking-wider text-[var(--orb-muted)] whitespace-nowrap">SCENES</span>
-          <div class="flex items-center gap-1">
-            <button id="btnMetronome" class="btn-tech py-0.5 px-1.5 text-[10px] mono whitespace-nowrap" title="Toggle beat click">CLICK</button>
-            <button id="btnSpiceBank" class="btn-tech py-0.5 px-1.5 text-[10px] mono whitespace-nowrap" title="Flip spicy chord pads between Anime and City-Pop">SPICE A</button>
-            <button id="btnSparkMelody" class="btn-tech py-0.5 px-1.5 text-[10px] mono whitespace-nowrap" title="Generate a fresh original anime melody over these chords">SPARK</button>
-            <button id="btnQuickFill" class="btn-tech py-0.5 px-1.5 text-[10px] whitespace-nowrap" title="Add a 32nd-note sparkle turnaround">+ FILL</button>
-            <button id="btnSoloMode" class="btn-tech py-0.5 px-1.5 text-[10px] mono whitespace-nowrap" title="Mute preset lead so you can solo cleanly over the chords">SOLO</button>
-          </div>
-        </div>
-        <div id="sceneBar" class="scene-bar" aria-label="Live Arrangement Scenes">
-          <button data-scene="soft" class="scene-btn"><span>SOFT</span><small>glass verse</small></button>
-          <button data-scene="chop" class="scene-btn active"><span>CHOP</span><small>cutecore</small></button>
-          <button data-scene="rush" class="scene-btn"><span>RUSH</span><small>anime lift</small></button>
-          <button data-scene="glitch" class="scene-btn"><span>GLITCH</span><small>chop break</small></button>
-        </div>
-
-        <div class="flex items-center justify-between gap-1 px-0.5">
-          <div class="flex items-center gap-1 shrink-0">
-            <button id="btnBankA" class="btn-tech active py-0.5 px-1.5 text-[10px] mono whitespace-nowrap">1-4</button>
-            <button id="btnBankB" class="btn-tech py-0.5 px-1.5 text-[10px] mono whitespace-nowrap">5-8</button>
-            <button id="btnLoopLock" class="btn-tech py-0.5 px-1.5 text-[10px] mono whitespace-nowrap" title="Cycle loop range: 8 Bars / Bars 1-4 / Bars 5-8">&#8635; 8B</button>
-          </div>
-          <div class="flex items-center gap-1 shrink-0" id="voicingPills">
-            <button data-voice="chop" class="btn-tech active py-0.5 px-1.5 text-[10px] whitespace-nowrap">STAB</button>
-            <button data-voice="stride" class="btn-tech py-0.5 px-1.5 text-[10px] whitespace-nowrap">STRIDE</button>
-            <button data-voice="float" class="btn-tech py-0.5 px-1.5 text-[10px] whitespace-nowrap">DREAM</button>
-            <button data-voice="strum" class="btn-tech py-0.5 px-1.5 text-[10px] whitespace-nowrap">HARP</button>
-          </div>
-        </div>
-        <div id="progBar" class="prog-bar"></div>
-
-        <div id="chordDeck" class="chord-deck" aria-label="Expressive J-Pop Chord Pads"></div>
-
-        <div class="mod-strip" aria-label="Expressive &amp; Glitch Performance Strip">
-          <button id="modGrace" class="mod-btn active">
-            <span>FLICK</span>
-            <span class="sub">grace note</span>
-          </button>
-          <button id="modHarmony" class="mod-btn active">
-            <span id="modHarmonyLabel">DUET 6TH</span>
-            <span id="modHarmonySub" class="sub">tap: 6th/oct</span>
-          </button>
-          <button id="modTape" class="mod-btn">
-            <span>TAPE DIP</span>
-            <span class="sub">hold drop</span>
-          </button>
-          <button id="modStutter" class="mod-btn">
-            <span>GLITCH</span>
-            <span class="sub">hold 1/32</span>
-          </button>
-        </div>
-
-        <div class="flex items-center justify-between gap-1 px-0.5">
-          <div class="flex items-center gap-1 shrink-0">
-            <button id="btnQuickLeadVoice" class="btn-tech py-0.5 px-1.5 text-[10px] mono whitespace-nowrap" title="Cycle lead tone (Grand / Chime / Pixel / Harp / Vox / Bubble)">&#9834; GRAND</button>
-            <div class="flex items-center border border-[var(--orb-line)] rounded bg-[var(--orb-panel)] overflow-hidden">
-              <button id="btnOctDown" class="px-1.5 py-0.5 text-[10px] font-bold cursor-pointer bg-transparent border-0 text-[var(--orb-ink)]" aria-label="Ribbon Octave Down">-</button>
-              <span id="octReadout" class="mono text-[10px] font-bold px-1">OCT 0</span>
-              <button id="btnOctUp" class="px-1.5 py-0.5 text-[10px] font-bold cursor-pointer bg-transparent border-0 text-[var(--orb-ink)]" aria-label="Ribbon Octave Up">+</button>
-            </div>
-            <button id="btnRibbonDensity" class="btn-tech py-0.5 px-1.5 text-[10px] mono whitespace-nowrap" title="Toggle 6-key Easy mode vs 12-key 2-octave Pro sweep">6 KEYS</button>
-          </div>
-          <div class="flex items-center gap-1 min-w-0">
-            <button id="btnKeepRun" class="keep-pill hidden-view mono whitespace-nowrap">+ KEEP THAT</button>
-            <button id="btnQuantize" class="btn-tech disabled-dim py-0.5 px-1.5 text-[10px] mono whitespace-nowrap" title="Quantize played or recorded notes to 1/16 grid (tap again for 1/8)">QUANT</button>
-            <span id="ribbonReadout" class="mono text-[10px] font-bold text-[var(--orb-accent)] whitespace-nowrap truncate max-w-[66px]">TAP / SWIPE</span>
-          </div>
-        </div>
-        <div id="flourishRibbon" class="ribbon-wrap" aria-label="Expressive Velocity Piano Ribbon">
-          <div id="ribbonHintPill" class="ribbon-hint-pill">Every key matches the chord &mdash; tap or swipe &#10024;</div>
-          <div class="ribbon-vel-guide mono">
-            <span>HI</span>
-            <span>MID</span>
-            <span>LO</span>
-            <div id="velCursor" class="vel-cursor"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ===================== VIEW 2: ACCESSIBLE TOY PIANO ROLL ===================== -->
-      <section id="viewRoll" class="flex flex-col gap-1.5 hidden-view flex-1 min-h-0" aria-label="Interactive Toy Piano Roll">
-        <!-- Row 1: 8-Bar Focus Navigator -->
-        <div id="rollBarStrip" class="roll-bar-strip" aria-label="8-Bar Song Navigator"></div>
-
-        <!-- Row 2: Compact Grid & Magic Co-Creation Toolbar -->
-        <div class="flex items-center justify-between gap-1 shrink-0">
-          <div class="flex items-center gap-1">
-            <button id="btnRollSpan" class="btn-tech py-1 px-1.5 text-[10px] mono whitespace-nowrap" title="Toggle 1-bar vs 2-bar view">1B</button>
-            <button id="btnRollGrid" class="btn-tech py-1 px-1.5 text-[10px] mono whitespace-nowrap" title="Toggle Easy 1/8 vs Pro 1/16 grid">1/8</button>
-            <button id="btnRollFold" class="btn-tech active py-1 px-1.5 text-[10px] mono whitespace-nowrap" title="Toggle Chord-Safe Sweet rows vs 12-Key Chromatic">SWEET</button>
-            <button id="btnRollLeadVoice" class="btn-tech py-1 px-1.5 text-[10px] mono whitespace-nowrap" title="Cycle lead tone (Grand / Chime / Pixel / Harp / Vox / Bubble)">&#9834; GRAND</button>
-          </div>
-          <div class="flex items-center gap-1">
-            <button id="btnRollSparkBar" class="btn-tech py-1 px-1.5 text-[10px] mono whitespace-nowrap" title="Sketch a fresh 1-bar cutecore motif here">&#10022; SPARK</button>
-            <button id="btnRollSpread" class="btn-tech py-1 px-1.5 text-[10px] mono whitespace-nowrap" title="Spread this bar's melody shape across the 4-bar phrase, auto-mapped to every chord">&#8635; SPREAD</button>
-            <button id="btnRollQuant" class="btn-tech disabled-dim py-1 px-1.5 text-[10px] mono whitespace-nowrap" title="Snap notes to beat (or Keep recent live run)">SNAP</button>
-          </div>
-        </div>
-
-        <!-- Row 3: Interactive Folded Toy Piano Roll Canvas -->
-        <div id="toyRollWrap" class="toy-roll-wrap">
-          <canvas id="toyRollCanvas"></canvas>
-          <div id="rollHudPill" class="roll-hud-pill mono hidden-view">Eb5 &middot; 1.1</div>
-          <div id="rollHintPill" class="ribbon-hint-pill" style="top: 30px;">Tap to draw &middot; Tap note to erase &middot; Drag right to hold &#10024;</div>
-        </div>
-
-        <!-- Row 4: Bottom Thumb Dock -->
-        <div id="rollDock" class="roll-dock">
-          <div class="flex items-center border border-[var(--orb-line)] rounded bg-[var(--orb-panel)] overflow-hidden" style="min-height: 34px;">
-            <button id="btnRollOctDown" class="px-2 py-1 text-[11px] font-bold cursor-pointer bg-transparent border-0 text-[var(--orb-ink)]" aria-label="Roll Octave Down">-</button>
-            <span id="rollOctReadout" class="mono text-[10px] font-bold px-1">OCT 0</span>
-            <button id="btnRollOctUp" class="px-2 py-1 text-[11px] font-bold cursor-pointer bg-transparent border-0 text-[var(--orb-ink)]" aria-label="Roll Octave Up">+</button>
-          </div>
-          <button id="btnRollFlow" class="btn-tech mono whitespace-nowrap" title="Smoothly connect melody notes into singing piano legato">FLOW</button>
-          <button id="btnRollDuet" class="btn-tech mono whitespace-nowrap" title="Toggle auto 6th / Octave piano duet harmony on melody">DUET</button>
-          <button id="btnRollLoopBar" class="btn-tech mono whitespace-nowrap" title="Loop just the visible bar(s) while editing">LOOP 1B</button>
-          <button id="btnRollFollow" class="btn-tech active mono whitespace-nowrap" title="Auto-follow playback bar-by-bar (pauses while touching)">FOLLOW</button>
-        </div>
-      </section>
-
-      <!-- ===================== VIEW 3: SOUND & FX MODE ===================== -->
-      <section id="viewSound" class="flex flex-col gap-2 hidden-view">
-        <div class="panel p-2.5 flex flex-col gap-2">
+        <div class="flex flex-col gap-2">
           <div class="flex items-center justify-between gap-2">
-            <span class="mono text-[11px] font-bold tracking-wider text-[var(--orb-muted)]">INSTRUMENT VOICES</span>
-            <span id="voicePairReadout" class="mono text-[10px] font-bold text-[var(--orb-accent)] whitespace-nowrap">GRAND + GRAND</span>
-          </div>
-          <div class="flex flex-col gap-1">
-            <span class="mono text-[9.5px] font-bold tracking-wider text-[var(--orb-muted)]">CHORDS &amp; BASS</span>
-            <div class="grid grid-cols-4 gap-1" id="chordVoiceBtns">
-              <button data-cvoice="grand" class="btn-tech active py-1 px-1 text-[10px] mono">GRAND</button>
-              <button data-cvoice="felt" class="btn-tech py-1 px-1 text-[10px] mono">FELT</button>
-              <button data-cvoice="glass" class="btn-tech py-1 px-1 text-[10px] mono">GLASS</button>
-              <button data-cvoice="cloud" class="btn-tech py-1 px-1 text-[10px] mono">CLOUD</button>
-            </div>
-          </div>
-          <div class="flex flex-col gap-1">
-            <span class="mono text-[9.5px] font-bold tracking-wider text-[var(--orb-muted)]">LEAD &amp; ROLL</span>
-            <div class="grid grid-cols-3 gap-1" id="leadVoiceBtns">
-              <button data-lvoice="grand" class="btn-tech active py-1 px-1 text-[10px] mono">GRAND</button>
-              <button data-lvoice="chime" class="btn-tech py-1 px-1 text-[10px] mono">CHIME</button>
-              <button data-lvoice="pixel" class="btn-tech py-1 px-1 text-[10px] mono">PIXEL</button>
-              <button data-lvoice="harp" class="btn-tech py-1 px-1 text-[10px] mono">HARP</button>
-              <button data-lvoice="vox" class="btn-tech py-1 px-1 text-[10px] mono">VOX</button>
-              <button data-lvoice="bubble" class="btn-tech py-1 px-1 text-[10px] mono">BUBBLE</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="panel p-2.5 flex flex-col gap-2">
-          <div class="flex items-center justify-between gap-2">
-            <span class="mono text-[11px] font-bold tracking-wider text-[var(--orb-muted)]">TONE CHARACTER</span>
-            <span id="engineStatusLabel" class="mono text-[10px] text-[var(--orb-accent)] whitespace-nowrap">MIRAGE CONCERT HD</span>
-          </div>
-          <div class="grid grid-cols-4 gap-1" id="tonePresetBtns">
-            <button data-tone="prism" class="btn-tech active py-1 px-1 text-[10px] mono">MIRAGE HD</button>
-            <button data-tone="felt" class="btn-tech py-1 px-1 text-[10px] mono">WINTER FELT</button>
-            <button data-tone="glass" class="btn-tech py-1 px-1 text-[10px] mono">GLASS BOX</button>
-            <button data-tone="vhs" class="btn-tech py-1 px-1 text-[10px] mono">VHS DREAM</button>
-          </div>
-          <div class="param-row">
-            <span class="font-semibold text-[var(--orb-muted)] whitespace-nowrap">CHOP SNAP</span>
-            <input id="slChop" type="range" class="orb-slider" min="8" max="100" value="68" />
-            <span id="valChop" class="mono text-right font-bold">68%</span>
-          </div>
-          <div class="param-row">
-            <span class="font-semibold text-[var(--orb-muted)] whitespace-nowrap">BRIGHTNESS</span>
-            <input id="slSparkle" type="range" class="orb-slider" min="10" max="100" value="76" />
-            <span id="valSparkle" class="mono text-right font-bold">76%</span>
-          </div>
-          <div class="param-row">
-            <span class="font-semibold text-[var(--orb-muted)] whitespace-nowrap">HALL REVERB</span>
-            <input id="slAir" type="range" class="orb-slider" min="0" max="100" value="48" />
-            <span id="valAir" class="mono text-right font-bold">48%</span>
-          </div>
-          <div class="param-row">
-            <span class="font-semibold text-[var(--orb-muted)] whitespace-nowrap">TOUCH DYN</span>
-            <input id="slDyn" type="range" class="orb-slider" min="20" max="100" value="88" />
-            <span id="valDyn" class="mono text-right font-bold">88%</span>
-          </div>
-        </div>
-
-        <div class="panel p-2.5 flex flex-col gap-2">
-          <div class="flex items-center justify-between gap-2">
-            <span class="mono text-[11px] font-bold tracking-wider text-[var(--orb-muted)]">LAYERS, DRUMS &amp; DISPLAY</span>
-            <button id="btnMidiConnect" class="btn-tech py-0.5 px-2 text-[10px] mono whitespace-nowrap" title="Connect USB or Bluetooth MIDI keyboard">MIDI: CONNECT</button>
-          </div>
-          <div class="param-row">
-            <span class="font-semibold text-[var(--orb-muted)] whitespace-nowrap">MUSIC BOX</span>
-            <input id="slBell" type="range" class="orb-slider" min="0" max="100" value="14" />
-            <span id="valBell" class="mono text-right font-bold">14%</span>
-          </div>
-          <div class="param-row">
-            <span class="font-semibold text-[var(--orb-muted)] whitespace-nowrap">BASS GLOW</span>
-            <input id="slBass" type="range" class="orb-slider" min="0" max="100" value="16" />
-            <span id="valBass" class="mono text-right font-bold">16%</span>
-          </div>
-          <div class="flex items-center justify-between gap-2 pt-1">
-            <span class="font-semibold text-xs text-[var(--orb-muted)]">ACTIVE LAYERS</span>
-            <div class="flex items-center gap-1" id="layerMuteBtns">
-              <button data-layer="backing" class="btn-tech active py-1 px-2 text-[10px] mono">CHORDS</button>
-              <button data-layer="melody" class="btn-tech active py-1 px-2 text-[10px] mono">LEAD</button>
-              <button data-layer="flourish" class="btn-tech active py-1 px-2 text-[10px] mono">FILLS</button>
-            </div>
+            <span class="text-[11.5px] font-semibold text-[var(--orb-ink)]">Metronome Click</span>
+            <button id="btnMetronome" class="btn-tech py-1 px-3 text-[11px]" title="Toggle beat click">Click: Off</button>
           </div>
           <div class="flex items-center justify-between gap-2">
-            <span class="font-semibold text-xs text-[var(--orb-muted)]">GLITCH DRUMS</span>
-            <div class="flex items-center gap-1" id="drumModeBtns">
-              <button data-drum="off" class="btn-tech active py-1 px-2 text-[11px]">OFF</button>
-              <button data-drum="skip" class="btn-tech py-1 px-2 text-[11px]">SKIP</button>
-              <button data-drum="glitch" class="btn-tech py-1 px-2 text-[11px]">GLITCH</button>
-              <button data-drum="hyper" class="btn-tech py-1 px-2 text-[11px]">HYPER</button>
-            </div>
+            <span class="text-[11.5px] font-semibold text-[var(--orb-ink)]">Chord Pad Labels</span>
+            <button id="btnChordLabelMode" class="btn-tech active py-1 px-3 text-[11px]">Mood</button>
           </div>
           <div class="flex items-center justify-between gap-2">
-            <span class="font-semibold text-xs text-[var(--orb-muted)]">PAD LABELS &amp; GUIDE</span>
-            <div class="flex items-center gap-1">
-              <button id="btnChordLabelMode" class="btn-tech active py-1 px-2 text-[10px] mono">MOOD</button>
-              <button id="btnAutoFollow" class="btn-tech active py-1 px-2 text-[10px] mono">RIBBON GUIDE</button>
-            </div>
+            <span class="text-[11.5px] font-semibold text-[var(--orb-ink)]">Ribbon Guide</span>
+            <button id="btnAutoFollow" class="btn-tech active py-1 px-3 text-[11px]">Auto-Follow</button>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11.5px] font-semibold text-[var(--orb-ink)]">Hardware MIDI</span>
+            <button id="btnMidiConnect" class="btn-tech py-1 px-3 text-[11px] whitespace-nowrap" title="Connect USB or Bluetooth MIDI keyboard">MIDI: Connect</button>
+          </div>
+          <div class="pt-2 border-t border-[var(--orb-line)] flex flex-col gap-1.5">
+            <span class="mono text-[10px] font-bold tracking-wider text-[var(--orb-muted)]">RESET / CLEAR</span>
+            <button id="btnClear" class="btn-tech py-2 text-[11.5px] w-full" style="border-color: color-mix(in srgb, var(--orb-rec) 40%, var(--orb-line)); color: var(--orb-rec);" title="Tap to clear lead, tap again to clear all, hold for blank canvas" aria-label="Clear">Clear Lead (Hold: New Canvas)</button>
           </div>
         </div>
-
-        <div class="panel p-2.5 flex flex-col gap-2">
-          <div class="flex items-center justify-between gap-2">
-            <span class="mono text-[11px] font-bold tracking-wider text-[var(--orb-muted)]">LIVE GLITCH FX PADS</span>
-            <button id="btnFxLatch" class="btn-tech py-0.5 px-2 text-[10px] mono" title="Toggle hold vs latch FX so you can solo on PLAY with FX active">HOLD</button>
-          </div>
-          <div class="fx-grid" id="fxRack">
-            <button data-fx="stut32" class="fx-pad"><span>STUT 1/32</span><small>chop repeat</small></button>
-            <button data-fx="stut16" class="fx-pad"><span>STUT 1/16</span><small>bounce loop</small></button>
-            <button data-fx="tape" class="fx-pad"><span>TAPE DIP</span><small>pitch drop</small></button>
-            <button data-fx="filter" class="fx-pad"><span>RADIO CUT</span><small>lo-fi veil</small></button>
-            <button data-fx="octup" class="fx-pad"><span>OCT +12</span><small>kawaii lift</small></button>
-            <button data-fx="cascade" class="fx-pad"><span>ARP BURST</span><small>32nd sparkle</small></button>
-          </div>
-        </div>
-
-        <div class="panel p-2.5 flex flex-col gap-1.5">
-          <div class="flex items-center justify-between gap-2">
-            <span class="mono text-[11px] font-bold tracking-wider text-[var(--orb-muted)]">CHORD BLUEPRINTS</span>
-            <span class="mono text-[10px] text-[var(--orb-muted)] truncate" id="blueprintChordText"></span>
-          </div>
-          <div class="grid grid-cols-2 gap-1.5" id="blueprintBtns">
-            <button data-bp="snow" class="btn-tech active py-1.5 text-[11px]">SNOW CUTECORE</button>
-            <button data-bp="royal" class="btn-tech py-1.5 text-[11px]">ROYAL ANIME RUSH</button>
-            <button data-bp="prism" class="btn-tech py-1.5 text-[11px]">PRISM VELVET</button>
-            <button data-bp="starlight" class="btn-tech py-1.5 text-[11px]">STARLIGHT LIFT</button>
-          </div>
-        </div>
-
-        <div class="panel p-2.5 flex flex-col gap-2">
-          <div class="flex items-center justify-between gap-2">
-            <span class="mono text-[11px] font-bold tracking-wider text-[var(--orb-muted)] whitespace-nowrap">9:16 REEL, AUDIO &amp; CLOUD</span>
-            <div class="flex items-center gap-1.5 min-w-0">
-              <span id="cloudUserLabel" class="mono text-[10px] text-[var(--orb-muted)] truncate max-w-[100px]"></span>
-              <button id="btnGoogleAuth" class="btn-tech py-1 px-2 text-[10px] whitespace-nowrap">Sign in</button>
-            </div>
-          </div>
-          <div id="popupFallbackBanner" class="hidden-view rounded border border-[var(--orb-line)] bg-[var(--orb-panel-alt)] px-2 py-1.5 text-[11px] flex items-center justify-between gap-2">
-            <span class="text-[var(--orb-muted)]">Sign-in popup blocked in preview.</span>
-            <a id="openInBrowserLink" href="#" target="_blank" rel="noopener noreferrer" class="font-bold underline text-[var(--orb-accent)] whitespace-nowrap">Open in Browser to Sign In</a>
-          </div>
-          <div class="flex items-start gap-2.5">
-            <canvas id="reelPreviewCanvas" width="180" height="320" class="reel-mini-preview" aria-label="Live 9:16 Reel Preview"></canvas>
-            <div class="flex-1 flex flex-col gap-1.5 min-w-0">
-              <div class="flex items-center gap-1 flex-wrap" id="reelStyleBtns">
-                <button data-reelstyle="snow" class="btn-tech active py-0.5 px-1.5 text-[10px]">SNOW</button>
-                <button data-reelstyle="orb" class="btn-tech py-0.5 px-1.5 text-[10px]">ORB</button>
-                <button data-reelstyle="photo" class="btn-tech py-0.5 px-1.5 text-[10px]">PHOTO</button>
-              </div>
-              <input id="reelPhotoInput" type="file" accept="image/*" class="hidden-view" />
-              <div class="flex items-center gap-1" id="reelArcBtns">
-                <button data-arc="8" class="btn-tech active py-0.5 px-1.5 text-[10px] mono">8 BAR</button>
-                <button data-arc="16" class="btn-tech py-0.5 px-1.5 text-[10px] mono">16 BAR</button>
-                <button data-arc="drop" class="btn-tech py-0.5 px-1.5 text-[10px] mono">AUTO DROP</button>
-              </div>
-              <input id="reelTitleInput" type="text" maxlength="24" placeholder="Track title (e.g. TOKYO SNOW)" class="reel-input" aria-label="Reel Track Title" />
-              <input id="reelHandleInput" type="text" maxlength="20" placeholder="@yourhandle" class="reel-input mono" aria-label="Reel Creator Handle" />
-              <button id="btnExportReel" class="btn-tech active py-1.5 w-full mono text-[10px]">
-                <span id="reelRecDot" class="rec-dot"></span><span id="reelBtnText">RECORD 9:16 REEL</span>
-              </button>
-            </div>
-          </div>
-          <div class="grid grid-cols-3 gap-1.5">
-            <button id="btnExportMidi" class="btn-tech py-2 text-[11px] px-1.5">EXPORT .MID</button>
-            <button id="btnExportWav" class="btn-tech py-2 text-[11px] px-1.5">RENDER .WAV</button>
-            <button id="btnShareLoop" class="btn-tech py-2 text-[11px] px-1.5">SHARE LINK</button>
-          </div>
-          <div class="grid grid-cols-4 gap-1.5 pt-1" id="saveSlots">
-            <button data-slot="0" class="btn-tech py-1.5 mono text-[11px]">S1</button>
-            <button data-slot="1" class="btn-tech py-1.5 mono text-[11px]">S2</button>
-            <button data-slot="2" class="btn-tech py-1.5 mono text-[11px]">S3</button>
-            <button data-slot="3" class="btn-tech py-1.5 mono text-[11px]">S4</button>
-          </div>
-          <div class="flex items-center justify-between gap-2">
-            <span id="slotActionHint" class="text-[11px] text-[var(--orb-muted)]">Tap a slot to save or load; press &amp; hold to overwrite.</span>
-            <button id="btnDeleteSlot" class="btn-tech py-0.5 px-2 text-[10px] hidden-view">DELETE SLOT</button>
-          </div>
-        </div>
-      </section>
-    </main>
+      </div>
+    </div>
 
     <!-- Post-Export 9:16 Reel Preview & Native Share Modal -->
     <div id="reelPreviewModal" class="reel-modal-backdrop hidden-view" role="dialog" aria-modal="true" aria-label="9:16 Reel Preview">
       <div class="reel-modal-card">
         <div class="flex items-center justify-between">
           <span class="mono text-[11px] font-extrabold tracking-wider">9:16 REEL READY</span>
-          <button id="btnCloseReelModal" class="btn-tech py-0.5 px-2 text-[10px] mono">CLOSE</button>
+          <button id="btnCloseReelModal" class="btn-tech py-0.5 px-2 text-[10px] mono">Close</button>
         </div>
         <video id="reelModalVideo" class="reel-modal-video" playsinline muted autoplay loop controls></video>
         <div class="grid grid-cols-2 gap-1.5">
-          <button id="btnModalShareReel" class="btn-tech active py-2 text-[11px] mono">SHARE REEL</button>
-          <button id="btnModalSaveReel" class="btn-tech py-2 text-[11px] mono">SAVE VIDEO</button>
+          <button id="btnModalShareReel" class="btn-tech active py-2 text-[11px] mono">Share Reel</button>
+          <button id="btnModalSaveReel" class="btn-tech py-2 text-[11px] mono">Save Video</button>
         </div>
-        <button id="btnModalCopyLink" class="btn-tech py-1.5 text-[10px] mono w-full">COPY PLAYABLE MIRAGE LINK</button>
+        <button id="btnModalCopyLink" class="btn-tech py-1.5 text-[10px] mono w-full">Copy Playable MIRAGE Link</button>
       </div>
     </div>
 
@@ -1589,34 +2072,34 @@
     const TOTAL_TICKS = NUM_BARS * TICKS_PER_BAR; // 256 ticks = 8 bars!
 
     const CHORD_DEFS = [
-      { id: 'IVmaj7', roman: 'IVM9',   mood: 'DREAMY',  offset: 5, suffix: 'M9',   intervals: [0, 4, 7, 11, 14],  floatInt: [0, 2, 7, 11, 16],  third: 4, bass5: 7,  spicy: false },
-      { id: 'V9',     roman: 'V13',    mood: 'LIFT',    offset: 7, suffix: '13',   intervals: [0, 10, 14, 16, 21], floatInt: [0, 10, 14, 16, 21], third: 4, bass5: 7,  spicy: false },
-      { id: 'iii7',   roman: 'iiim11', mood: 'SOFT',    offset: 4, suffix: 'm11',  intervals: [0, 3, 7, 10, 17],  floatInt: [0, 3, 7, 10, 17],  third: 3, bass5: 7,  spicy: false },
-      { id: 'vi9',    roman: 'vi9',    mood: 'SAD',     offset: 9, suffix: 'm9',   intervals: [0, 3, 7, 10, 14],  floatInt: [0, 3, 10, 14, 19], third: 3, bass5: 7,  spicy: false },
-      { id: 'Iadd9',  roman: 'IM9',    mood: 'HOME',    offset: 0, suffix: 'M9',   intervals: [0, 4, 7, 11, 14],  floatInt: [0, 2, 7, 11, 16],  third: 4, bass5: 7,  spicy: false },
-      { id: 'ii9',    roman: 'ii9',    mood: 'WARM',    offset: 2, suffix: 'm9',   intervals: [0, 3, 7, 10, 14],  floatInt: [0, 5, 10, 14, 19], third: 3, bass5: 7,  spicy: false },
-      { id: 'III7',   roman: 'III7*',  mood: 'ANIME ★', offset: 4, suffix: '7#5',  intervals: [0, 4, 8, 10, 15],  floatInt: [0, 4, 8, 10, 15],  third: 4, bass5: 10, spicy: true  },
-      { id: 'ivm7',   roman: 'ivm9*',  mood: 'TEAR ★',  offset: 5, suffix: 'm9',   intervals: [0, 3, 7, 10, 14],  floatInt: [0, 3, 7, 10, 14],  third: 3, bass5: 7,  spicy: true  },
+      { id: 'IVmaj7', roman: 'IVM9',   mood: 'Dreamy',  offset: 5, suffix: 'M9',   intervals: [0, 4, 7, 11, 14],  floatInt: [0, 2, 7, 11, 16],  third: 4, bass5: 7,  spicy: false },
+      { id: 'V9',     roman: 'V13',    mood: 'Lift',    offset: 7, suffix: '13',   intervals: [0, 10, 14, 16, 21], floatInt: [0, 10, 14, 16, 21], third: 4, bass5: 7,  spicy: false },
+      { id: 'iii7',   roman: 'iiim11', mood: 'Soft',    offset: 4, suffix: 'm11',  intervals: [0, 3, 7, 10, 17],  floatInt: [0, 3, 7, 10, 17],  third: 3, bass5: 7,  spicy: false },
+      { id: 'vi9',    roman: 'vi9',    mood: 'Sad',     offset: 9, suffix: 'm9',   intervals: [0, 3, 7, 10, 14],  floatInt: [0, 3, 10, 14, 19], third: 3, bass5: 7,  spicy: false },
+      { id: 'Iadd9',  roman: 'IM9',    mood: 'Home',    offset: 0, suffix: 'M9',   intervals: [0, 4, 7, 11, 14],  floatInt: [0, 2, 7, 11, 16],  third: 4, bass5: 7,  spicy: false },
+      { id: 'ii9',    roman: 'ii9',    mood: 'Warm',    offset: 2, suffix: 'm9',   intervals: [0, 3, 7, 10, 14],  floatInt: [0, 5, 10, 14, 19], third: 3, bass5: 7,  spicy: false },
+      { id: 'III7',   roman: 'III7*',  mood: 'Spark',  offset: 4, suffix: '7#5',  intervals: [0, 4, 8, 10, 15],  floatInt: [0, 4, 8, 10, 15],  third: 4, bass5: 10, spicy: true  },
+      { id: 'ivm7',   roman: 'ivm9*',  mood: 'Tear',   offset: 5, suffix: 'm9',   intervals: [0, 3, 7, 10, 14],  floatInt: [0, 3, 7, 10, 14],  third: 3, bass5: 7,  spicy: true  },
     ];
 
     const EXTRA_CHORDS = [
-      { id: 'I7',      roman: 'I7*',    mood: 'SUNNY ★', offset: 0, suffix: '7',    intervals: [0, 4, 7, 10, 14],  floatInt: [0, 10, 14, 16, 21], third: 4, bass5: 7, spicy: true },
-      { id: 'sIVm7b5', roman: '#ivø*',  mood: 'TWIST ★', offset: 6, suffix: 'm7b5', intervals: [0, 3, 6, 10, 14],  floatInt: [0, 3, 6, 10, 17],  third: 3, bass5: 6, spicy: true },
-      { id: 'bVImaj7', roman: 'bVIM9*', mood: 'DRIFT ★', offset: 8, suffix: 'M9',   intervals: [0, 4, 7, 11, 14],  floatInt: [0, 2, 7, 11, 16],  third: 4, bass5: 7, spicy: true },
-      { id: 'bIImaj7', roman: 'bIIM9*', mood: 'GLIDE ★', offset: 1, suffix: 'M9',   intervals: [0, 4, 7, 11, 14],  floatInt: [0, 4, 7, 11, 14],  third: 4, bass5: 7, spicy: true },
+      { id: 'I7',      roman: 'I7*',    mood: 'Sunny', offset: 0, suffix: '7',    intervals: [0, 4, 7, 10, 14],  floatInt: [0, 10, 14, 16, 21], third: 4, bass5: 7, spicy: true },
+      { id: 'sIVm7b5', roman: '#ivø*',  mood: 'Twist', offset: 6, suffix: 'm7b5', intervals: [0, 3, 6, 10, 14],  floatInt: [0, 3, 6, 10, 17],  third: 3, bass5: 6, spicy: true },
+      { id: 'bVImaj7', roman: 'bVIM9*', mood: 'Drift', offset: 8, suffix: 'M9',   intervals: [0, 4, 7, 11, 14],  floatInt: [0, 2, 7, 11, 16],  third: 4, bass5: 7, spicy: true },
+      { id: 'bIImaj7', roman: 'bIIM9*', mood: 'Glide', offset: 1, suffix: 'M9',   intervals: [0, 4, 7, 11, 14],  floatInt: [0, 4, 7, 11, 14],  third: 4, bass5: 7, spicy: true },
     ];
 
     // J-pop voice-leading passing, secondary-dominant, suspended & diminished chords
     const PASSING_CHORDS = [
-      { id: 'VI7',    roman: 'V7/ii*',  mood: 'PULL ★',  offset: 9, suffix: '9',     intervals: [0, 10, 14, 16, 21], floatInt: [0, 10, 14, 16, 21], third: 4, bass5: 7, spicy: true  },
-      { id: 'Vsus4',  roman: 'Vsus4',   mood: 'HOVER',   offset: 7, suffix: '9sus4', intervals: [0, 10, 14, 17, 19], floatInt: [0, 10, 14, 17, 19], third: 5, bass5: 7, spicy: false },
-      { id: 'Isus2',  roman: 'Isus2',   mood: 'BLOOM',   offset: 0, suffix: 'sus2',  intervals: [0, 2, 7, 12, 14],  floatInt: [0, 2, 7, 11, 14],  third: 2, bass5: 7, spicy: false },
-      { id: 'IVdim7', roman: 'IV°7*',   mood: 'TENSE ★', offset: 5, suffix: 'dim7',  intervals: [0, 3, 6, 9, 12],   floatInt: [0, 3, 6, 9, 14],   third: 3, bass5: 6, spicy: true  },
-      { id: 'iidim7', roman: 'ii°7*',   mood: 'DIM ★',   offset: 2, suffix: 'dim7',  intervals: [0, 3, 6, 9, 12],   floatInt: [0, 3, 6, 9, 14],   third: 3, bass5: 6, spicy: true  },
-      { id: 'sVdim7', roman: '#v°7*',   mood: 'CLIMB ★', offset: 8, suffix: 'dim7',  intervals: [0, 3, 6, 9, 12],   floatInt: [0, 3, 6, 9, 14],   third: 3, bass5: 6, spicy: true  },
-      { id: 'bvi7',   roman: 'bvim9*',  mood: 'SLIDE ★', offset: 8, suffix: 'm9',    intervals: [0, 3, 7, 10, 14],  floatInt: [0, 3, 10, 14, 19], third: 3, bass5: 7, spicy: true  },
-      { id: 'v7',     roman: 'vm9*',    mood: 'VELVET★', offset: 7, suffix: 'm9',    intervals: [0, 3, 7, 10, 14],  floatInt: [0, 3, 10, 14, 19], third: 3, bass5: 7, spicy: true  },
-      { id: 'ivmM7',  roman: 'ivmΔ7*',  mood: 'GLASS ★', offset: 5, suffix: 'mM7',   intervals: [0, 3, 7, 11, 14],  floatInt: [0, 3, 7, 11, 14],  third: 3, bass5: 7, spicy: true  },
+      { id: 'VI7',    roman: 'V7/ii*',  mood: 'Pull',   offset: 9, suffix: '9',     intervals: [0, 10, 14, 16, 21], floatInt: [0, 10, 14, 16, 21], third: 4, bass5: 7, spicy: true  },
+      { id: 'Vsus4',  roman: 'Vsus4',   mood: 'Hover',  offset: 7, suffix: '9sus4', intervals: [0, 10, 14, 17, 19], floatInt: [0, 10, 14, 17, 19], third: 5, bass5: 7, spicy: false },
+      { id: 'Isus2',  roman: 'Isus2',   mood: 'Bloom',  offset: 0, suffix: 'sus2',  intervals: [0, 2, 7, 12, 14],  floatInt: [0, 2, 7, 11, 14],  third: 2, bass5: 7, spicy: false },
+      { id: 'IVdim7', roman: 'IV°7*',   mood: 'Tense',  offset: 5, suffix: 'dim7',  intervals: [0, 3, 6, 9, 12],   floatInt: [0, 3, 6, 9, 14],   third: 3, bass5: 6, spicy: true  },
+      { id: 'iidim7', roman: 'ii°7*',   mood: 'Dim',    offset: 2, suffix: 'dim7',  intervals: [0, 3, 6, 9, 12],   floatInt: [0, 3, 6, 9, 14],   third: 3, bass5: 6, spicy: true  },
+      { id: 'sVdim7', roman: '#v°7*',   mood: 'Climb',  offset: 8, suffix: 'dim7',  intervals: [0, 3, 6, 9, 12],   floatInt: [0, 3, 6, 9, 14],   third: 3, bass5: 6, spicy: true  },
+      { id: 'bvi7',   roman: 'bvim9*',  mood: 'Slide',  offset: 8, suffix: 'm9',    intervals: [0, 3, 7, 10, 14],  floatInt: [0, 3, 10, 14, 19], third: 3, bass5: 7, spicy: true  },
+      { id: 'v7',     roman: 'vm9*',    mood: 'Velvet', offset: 7, suffix: 'm9',    intervals: [0, 3, 7, 10, 14],  floatInt: [0, 3, 10, 14, 19], third: 3, bass5: 7, spicy: true  },
+      { id: 'ivmM7',  roman: 'ivmΔ7*',  mood: 'Glass',  offset: 5, suffix: 'mM7',   intervals: [0, 3, 7, 11, 14],  floatInt: [0, 3, 7, 11, 14],  third: 3, bass5: 7, spicy: true  },
     ];
 
     const CHORD_BY_ID = Object.fromEntries([...CHORD_DEFS, ...EXTRA_CHORDS, ...PASSING_CHORDS].map(c => [c.id, c]));
@@ -1928,40 +2411,41 @@
     const BLUEPRINT_ORDER = ['snow', 'royal', 'prism', 'starlight'];
 
     const CHORD_VOICES = {
-      grand: { id: 'grand', label: 'GRAND', title: 'Concert Grand', desc: 'Multi-sampled studio grand piano' },
-      felt:  { id: 'felt',  label: 'FELT',  title: 'Snow Felt',     desc: 'Intimate close-mic muted felt piano' },
-      glass: { id: 'glass', label: 'GLASS', title: 'Crystal Tine',  desc: 'Glossy FM glass electric piano' },
-      cloud: { id: 'cloud', label: 'CLOUD', title: 'Dream Saw',     desc: 'Warm detuned chorus saw swell' }
+      grand: { id: 'grand', label: 'Grand', title: 'Concert Grand', desc: 'Multi-sampled studio grand piano', color: '#6366F1', rgb: '99, 102, 241', svg: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v8M12 5v8M16 5v8M3 13h18"/></svg>' },
+      felt:  { id: 'felt',  label: 'Felt',  title: 'Snow Felt',     desc: 'Intimate close-mic muted felt piano', color: '#D97706', rgb: '217, 119, 6', svg: '<svg viewBox="0 0 24 24"><path d="M12 3v18M4.5 7.5l15 9M19.5 7.5l-15 9"/></svg>' },
+      glass: { id: 'glass', label: 'Glass', title: 'Crystal Tine',  desc: 'Glossy FM glass electric piano', color: '#0891B2', rgb: '8, 145, 178', svg: '<svg viewBox="0 0 24 24"><path d="M12 3l7 9-7 9-7-9z"/></svg>' },
+      cloud: { id: 'cloud', label: 'Cloud', title: 'Dream Saw',     desc: 'Warm detuned chorus saw swell', color: '#A855F7', rgb: '168, 85, 247', svg: '<svg viewBox="0 0 24 24"><path d="M6.5 18a4.5 4.5 0 0 1-.4-9A6 6 0 0 1 17.7 8a4 4 0 0 1-.2 10H6.5z"/></svg>' }
     };
     const CHORD_VOICE_ORDER = ['grand', 'felt', 'glass', 'cloud'];
 
     const LEAD_VOICES = {
-      grand:  { id: 'grand',  label: 'GRAND',  title: 'Concert Grand',   desc: 'Crisp studio grand top register' },
-      chime:  { id: 'chime',  label: 'CHIME',  title: 'Porcelain Chime', desc: 'Shimmering music box & celesta bell' },
-      pixel:  { id: 'pixel',  label: 'PIXEL',  title: '8-Bit Pulse',     desc: 'Warm retro arcade 25% pulse lead' },
-      harp:   { id: 'harp',   label: 'HARP',   title: 'Starlight Harp',  desc: 'Sparkling plucked concert harp' },
-      vox:    { id: 'vox',    label: 'VOX',    title: 'Sugar Vox',       desc: 'Airy pitched formant vowel choir' },
-      bubble: { id: 'bubble', label: 'BUBBLE', title: 'Dewdrop Sine',    desc: 'Liquid sine lead with playful chirp' }
+      grand:  { id: 'grand',  label: 'Grand',  title: 'Concert Grand',   desc: 'Crisp studio grand top register', color: '#6366F1', rgb: '99, 102, 241', svg: '<svg viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>' },
+      chime:  { id: 'chime',  label: 'Chime',  title: 'Porcelain Chime', desc: 'Shimmering music box & celesta bell', color: '#0D9488', rgb: '13, 148, 136', svg: '<svg viewBox="0 0 24 24"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/></svg>' },
+      pixel:  { id: 'pixel',  label: 'Pixel',  title: '8-Bit Pulse',     desc: 'Warm retro arcade 25% pulse lead', color: '#F43F5E', rgb: '244, 63, 94', svg: '<svg viewBox="0 0 24 24"><path d="M3 16h4V8h5v8h4v-5h5"/></svg>' },
+      harp:   { id: 'harp',   label: 'Harp',   title: 'Starlight Harp',  desc: 'Sparkling plucked concert harp', color: '#EA580C', rgb: '234, 88, 12', svg: '<svg viewBox="0 0 24 24"><path d="M5 19h14M6 19V5c4 0 8 4 12 4v10M10 7v12M14 9v10"/></svg>' },
+      vox:    { id: 'vox',    label: 'Vox',    title: 'Sugar Vox',       desc: 'Airy pitched formant vowel choir', color: '#EC4899', rgb: '236, 72, 153', svg: '<svg viewBox="0 0 24 24"><path d="M4 12c2-4 4-4 6 0s4 4 6 0 3-3 4-1"/><circle cx="12" cy="12" r="9"/></svg>' },
+      bubble: { id: 'bubble', label: 'Bubble', title: 'Dewdrop Sine',    desc: 'Liquid sine lead with playful chirp', color: '#0EA5E9', rgb: '14, 165, 233', svg: '<svg viewBox="0 0 24 24"><circle cx="11" cy="13" r="6"/><circle cx="18" cy="7" r="2.2"/></svg>' }
     };
     const LEAD_VOICE_ORDER = ['grand', 'chime', 'pixel', 'harp', 'vox', 'bubble'];
 
     const SCENES = {
-      soft:   { id: 'soft',   label: 'SOFT',   desc: 'Glass Ballad Verse', style: 'ballad',   drum: 'off',    chop: 0.24, air: 0.62, bell: 0.00, velScale: 0.84, octLift: false },
-      chop:   { id: 'chop',   label: 'CHOP',   desc: 'Velvet Cutecore',    style: 'velvet',   drum: null,     chop: 0.44, air: 0.54, bell: 0.00, velScale: 1.00, octLift: false },
-      rush:   { id: 'rush',   label: 'RUSH',   desc: 'Chorus Sky Lift',    style: 'stride',   drum: 'skip',   chop: 0.56, air: 0.42, bell: 0.00, velScale: 1.06, octLift: true  },
-      glitch: { id: 'glitch', label: 'GLITCH', desc: 'Cutecore Chop Break',style: 'cutecore', drum: 'glitch', chop: 0.74, air: 0.44, bell: 0.06, velScale: 1.02, octLift: false }
+      soft:   { id: 'soft',   label: 'MIST',  desc: 'Glass Ballad Verse', style: 'ballad',   drum: 'off',    chop: 0.24, air: 0.62, bell: 0.00, velScale: 0.84, octLift: false },
+      chop:   { id: 'chop',   label: 'CHOP',  desc: 'Velvet Cutecore',    style: 'velvet',   drum: null,     chop: 0.44, air: 0.54, bell: 0.00, velScale: 1.00, octLift: false },
+      rush:   { id: 'rush',   label: 'RUSH',  desc: 'Chorus Sky Lift',    style: 'stride',   drum: 'skip',   chop: 0.56, air: 0.42, bell: 0.00, velScale: 1.06, octLift: true  },
+      glitch: { id: 'glitch', label: 'BREAK', desc: 'Cutecore Chop Break',style: 'cutecore', drum: 'glitch', chop: 0.74, air: 0.44, bell: 0.06, velScale: 1.02, octLift: false }
     };
 
     const TONE_PRESETS = {
-      prism: { id: 'prism', label: 'MIRAGE HD',   chop: 0.42, sparkle: 0.70, air: 0.54, dyn: 0.92, bell: 0.00, bass: 0.18 },
-      felt:  { id: 'felt',  label: 'WINTER FELT', chop: 0.22, sparkle: 0.28, air: 0.66, dyn: 0.80, bell: 0.00, bass: 0.28 },
-      glass: { id: 'glass', label: 'GLASS BOX',   chop: 0.64, sparkle: 0.92, air: 0.58, dyn: 0.94, bell: 0.30, bass: 0.08 },
-      vhs:   { id: 'vhs',   label: 'VHS DREAM',   chop: 0.38, sparkle: 0.38, air: 0.72, dyn: 0.74, bell: 0.08, bass: 0.34 }
+      prism: { id: 'prism', label: 'Mirage HD',   chop: 0.42, sparkle: 0.70, air: 0.54, dyn: 0.92, bell: 0.00, bass: 0.18 },
+      felt:  { id: 'felt',  label: 'Winter Felt', chop: 0.22, sparkle: 0.28, air: 0.66, dyn: 0.80, bell: 0.00, bass: 0.28 },
+      glass: { id: 'glass', label: 'Glass Box',   chop: 0.64, sparkle: 0.92, air: 0.58, dyn: 0.94, bell: 0.30, bass: 0.08 },
+      vhs:   { id: 'vhs',   label: 'VHS Dream',   chop: 0.38, sparkle: 0.38, air: 0.72, dyn: 0.74, bell: 0.08, bass: 0.34 }
     };
 
     const state = {
       theme: 'ice',
       mode: 'play',
+      playDeck: 'chords',
       vizMode: 'spec',
       playing: false,
       recording: false,
@@ -4579,18 +5063,25 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
       $('btnPlay').classList.toggle('active', state.playing);
       $('btnPlay').classList.toggle('play-ready', !state.playing && !state.hadPlayedOnce);
       $('playIcon').innerHTML = state.playing ? '&#9724;' : '&#9654;';
-      $('playText').textContent = state.playing ? 'STOP' : 'PLAY';
+      $('playText').textContent = state.playing ? 'Stop' : 'Play';
       $('btnRec').classList.toggle('rec-active', state.recording);
       $('recDotBtn').classList.toggle('live', state.recording);
-      $('stageRecDot').classList.toggle('live', state.recording || state.playing);
-      $('logRecDot').classList.toggle('live', state.recording);
-      const rollBox = $('rollStageBox');
-      if (rollBox) rollBox.classList.toggle('rec-live', state.recording);
+      const stageDot = $('stageRecDot');
+      if (stageDot) stageDot.classList.toggle('live', state.recording || state.playing);
+      const logDot = $('logRecDot');
+      if (logDot) logDot.classList.toggle('live', state.recording);
+      const stageCard = $('stageGrid');
+      if (stageCard) stageCard.classList.toggle('rec-live', state.recording);
       const rib = $('flourishRibbon');
       if (rib) rib.classList.toggle('rec-live', state.recording);
       const bpmNum = $('bpmNum');
       if (bpmNum) bpmNum.textContent = String(state.bpm);
-      $('keySelect').value = String(state.keyRoot);
+      const bpmBadge = $('bpmBadgeNum');
+      if (bpmBadge) bpmBadge.textContent = String(state.bpm);
+      const keyBadge = $('keyBadgeText');
+      if (keyBadge) keyBadge.textContent = NOTE_NAMES[state.keyRoot] || 'Eb';
+      const keySel = $('keySelect');
+      if (keySel) keySel.value = String(state.keyRoot);
 
       const undoBtn = $('btnUndo');
       if (undoBtn) undoBtn.classList.toggle('disabled-dim', state.undoStack.length === 0);
@@ -4598,7 +5089,7 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
       const hasLead = state.notes.some(n => n.layer === 'melody' || n.layer === 'flourish' || n.justRecorded);
       const clrBtn = $('btnClear');
       if (clrBtn) {
-        clrBtn.textContent = hasLead ? 'CLR' : (state.notes.length ? 'ALL' : 'CLR');
+        clrBtn.textContent = hasLead ? 'Clear Lead (Hold: New Canvas)' : (state.notes.length ? 'Clear All Chords (Hold: New Canvas)' : 'Canvas Empty');
       }
 
       const qBtn = $('btnQuantize');
@@ -4608,10 +5099,16 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
       }
 
       const soloBtn = $('btnSoloMode');
+      const isSolo = !!state.mutedLayers.melody && !!state.mutedLayers.flourish;
       if (soloBtn) {
-        const isSolo = !!state.mutedLayers.melody && !!state.mutedLayers.flourish;
         soloBtn.classList.toggle('solo-live', isSolo);
-        soloBtn.textContent = isSolo ? 'SOLO ✓' : 'SOLO';
+        soloBtn.textContent = isSolo ? 'Solo ✓' : 'Solo';
+      }
+
+      const perfDot = $('performLiveDot');
+      if (perfDot) {
+        const anyFx = state.modTape || state.modStutter || Object.values(state.activeFx).some(Boolean);
+        perfDot.classList.toggle('live', isSolo || !!state.fxLatch || anyFx);
       }
 
       if (typeof syncRollControlsUI === 'function') syncRollControlsUI();
@@ -4619,17 +5116,19 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
 
     function renderProgressionBar() {
       const wrap = $('progBar');
+      if (!wrap) return;
       const playBar = Math.floor(state.playTick / TICKS_PER_BAR);
       const playBeat = Math.floor((state.playTick % TICKS_PER_BAR) / 8);
       const startBar = state.barBank * 4;
-      const btnA = $('btnBankA');
-      const btnB = $('btnBankB');
+      const bankBtn = $('btnBankToggle');
       const loopBtn = $('btnLoopLock');
-      btnA.classList.toggle('active', state.barBank === 0);
-      btnB.classList.toggle('active', state.barBank === 1);
+      if (bankBtn) {
+        bankBtn.textContent = state.barBank === 0 ? '1–4' : '5–8';
+        bankBtn.classList.toggle('active', state.barBank === 1);
+      }
       if (loopBtn) {
         loopBtn.classList.toggle('active', state.loopSection !== null);
-        loopBtn.textContent = state.loopSection === 'A' ? '⟳ 1-4' : (state.loopSection === 'B' ? '⟳ 5-8' : '⟳ 8B');
+        loopBtn.textContent = state.loopSection === 'A' ? '↻ 1–4' : (state.loopSection === 'B' ? '↻ 5–8' : '↻ 8B');
       }
       const isArmed = Date.now() < (state.assignUntil || 0);
       wrap.innerHTML = '';
@@ -4648,21 +5147,23 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
           ? `<div class="prog-beat-bar">${[0, 1, 2, 3].map(b => `<span class="prog-beat-pip${b <= playBeat ? ' on' : ''}"></span>`).join('')}</div>`
           : '';
         div.innerHTML = `
-          <span class="mono text-[10px] text-[var(--orb-muted)]">${isArmedBar ? 'TAP PAD' : `BAR ${i + 1}`}</span>
-          <span class="text-xs font-extrabold tracking-tight">${chordDisplayName(cid, state.keyRoot)}</span>
+          <span class="mono text-[10px] font-bold" style="color:${isArmedBar ? 'var(--orb-spice)' : 'var(--orb-muted)'};">${isArmedBar ? 'Pick' : `B${i + 1}`}</span>
+          <span class="text-[11px] font-extrabold tracking-tight truncate max-w-full">${chordDisplayName(cid, state.keyRoot)}</span>
           ${pipsHtml}
         `;
         div.addEventListener('click', () => {
           state.selectedBar = i;
           state.assignUntil = Date.now() + 5500;
           state.lastChordId = cid;
+          setPlayDeck('chords');
           renderProgressionBar();
           renderFlourishRibbon();
           showToast(`Bar ${i + 1} armed — tap any chord pad to change it`);
         });
         wrap.appendChild(div);
       }
-      $('blueprintChordText').textContent = state.prog.slice(0, 4).map(c => chordDisplayName(c, state.keyRoot)).join(' - ');
+      const bpTxt = $('blueprintChordText');
+      if (bpTxt) bpTxt.textContent = state.prog.slice(0, 4).map(c => chordDisplayName(c, state.keyRoot)).join(' · ');
     }
 
     function updateNextChordGlow(fromChordId) {
@@ -4701,7 +5202,7 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
       const activePadPointers = new Map();
       const spiceBtn = $('btnSpiceBank');
       if (spiceBtn) {
-        spiceBtn.textContent = state.spiceBank === 2 ? 'SPICE C' : (state.spiceBank === 1 ? 'SPICE B' : 'SPICE A');
+        spiceBtn.textContent = state.spiceBank === 2 ? '★ C' : (state.spiceBank === 1 ? '★ B' : '★ A');
         spiceBtn.classList.toggle('active', state.spiceBank !== 0);
       }
 
@@ -4811,8 +5312,10 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
         const subHint = state.chordLabelMode === 'theory' ? (def.spicy ? 'SPICE' : '') : def.roman;
         pad.innerHTML = `
           <div class="pad-vel-fill"></div>
-          <span class="pad-roman mono">${topLabel}</span>
-          <span class="pad-hint mono">${subHint}</span>
+          <div class="pad-top">
+            <span class="pad-roman${state.chordLabelMode === 'theory' ? ' mono' : ''}">${topLabel}</span>
+            <span class="pad-hint mono">${subHint}</span>
+          </div>
           <span class="pad-name">${chordDisplayName(def.id, state.keyRoot)}</span>
         `;
 
@@ -4896,10 +5399,10 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
       ribbonKeysData = getScaleMidiList(state.keyRoot, baseOct, count, guideChord);
       wrap.classList.toggle('dense-15', count === 12);
       const octEl = $('octReadout');
-      if (octEl) octEl.textContent = `OCT ${state.ribbonOctOffset > 0 ? '+' + state.ribbonOctOffset : state.ribbonOctOffset}`;
+      if (octEl) octEl.textContent = `Oct ${state.ribbonOctOffset > 0 ? '+' + state.ribbonOctOffset : state.ribbonOctOffset}`;
       const densEl = $('btnRibbonDensity');
       if (densEl) {
-        densEl.textContent = `${count} KEYS`;
+        densEl.textContent = `${count} Keys`;
         densEl.classList.toggle('active', count === 12);
       }
       const chordPcs = getChordPitchClasses(guideChord, state.keyRoot);
@@ -4925,12 +5428,17 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
       }
 
       existingKeys.forEach(el => el.remove());
+      const doShimmer = !state.ribbonHintDismissed;
       ribbonKeysData.forEach((k, idx) => {
         const keyEl = document.createElement('div');
         const pc = ((k.midi % 12) + 12) % 12;
         const isChord = chordPcs.has(pc);
         const isRoot = pc === chordRootPc;
-        keyEl.className = 'ribbon-key' + (isChord ? ' chord-tone' : '') + (isRoot ? ' root-tone' : '') + (k.isSpicy ? ' spicy-tone' : '');
+        keyEl.className = 'ribbon-key'
+          + (isChord ? ' chord-tone' : '')
+          + (isRoot ? ' root-tone' : '')
+          + (k.isSpicy ? ' spicy-tone' : '')
+          + (doShimmer && isChord ? ' shimmer-intro' : '');
         keyEl.dataset.idx = String(idx);
         keyEl.innerHTML = `
           <span class="key-dot"></span>
@@ -4950,12 +5458,13 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
       r.style.left = `${x}px`;
       r.style.top = `${y}px`;
       wrap.appendChild(r);
-      setTimeout(() => r.remove(), 360);
+      setTimeout(() => r.remove(), 440);
     }
 
     function dismissRibbonHint() {
       if (state.ribbonHintDismissed) return;
       state.ribbonHintDismissed = true;
+      $('flourishRibbon')?.querySelectorAll('.shimmer-intro').forEach(el => el.classList.remove('shimmer-intro'));
       const pill = $('ribbonHintPill');
       if (pill) {
         pill.classList.add('faded');
@@ -5036,7 +5545,8 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
       }
 
       logMidiEvent(k.midi, vel, isSwipe ? 'flourish' : 'melody');
-      $('ribbonReadout').textContent = `${midiToName(k.midi)} // VEL ${Math.round(vel * 127)}`;
+      const ribRead = $('ribbonReadout');
+      if (ribRead) ribRead.textContent = `${midiToName(k.midi)} · ${Math.round(vel * 127)}`;
 
       if (holdMode) {
         return {
@@ -5320,8 +5830,8 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
         btn.classList.toggle('active', !reelState.recording);
         dot.classList.toggle('live', reelState.recording);
         txt.textContent = reelState.recording
-          ? `REC BAR ${barNum}/${totalBars} — STOP`
-          : 'RECORD 9:16 REEL';
+          ? `Rec Bar ${barNum}/${totalBars} — Stop`
+          : 'Record 9:16 Reel';
       }
       if (hdrBtn && hdrDot) {
         hdrBtn.classList.toggle('reel-live', reelState.recording);
@@ -6136,7 +6646,7 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
         state.activeFx.filter = reelState.dropSavedState.filter;
         state.drumMode = reelState.dropSavedState.drumMode;
         reelState.dropSavedState = null;
-        $('fxRack')?.querySelectorAll('.fx-pad').forEach(p => {
+        document.querySelectorAll('.fx-pad[data-fx]').forEach(p => {
           if (p.dataset.fx === 'filter') p.classList.toggle('active', !!state.activeFx.filter);
         });
         syncSlidersUI();
@@ -6241,7 +6751,7 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
           };
           state.activeFx.filter = true;
           state.drumMode = 'off';
-          $('fxRack')?.querySelectorAll('.fx-pad').forEach(p => {
+          document.querySelectorAll('.fx-pad[data-fx]').forEach(p => {
             if (p.dataset.fx === 'filter') p.classList.add('active');
           });
           syncSlidersUI();
@@ -6253,7 +6763,7 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
               ? reelState.dropSavedState.drumMode
               : (state.packDefaultDrum !== 'off' ? state.packDefaultDrum : 'skip');
             state.drumMode = dropDrum;
-            $('fxRack')?.querySelectorAll('.fx-pad').forEach(p => {
+            document.querySelectorAll('.fx-pad[data-fx]').forEach(p => {
               if (p.dataset.fx === 'filter') p.classList.remove('active');
             });
             syncSlidersUI();
@@ -6298,8 +6808,8 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
       const barIdx = Math.floor(state.playTick / TICKS_PER_BAR);
       const beat = Math.floor((state.playTick % TICKS_PER_BAR) / 8) + 1;
       const rollCanvas = $('liveRollCanvas');
-      const rRect = rollCanvas.getBoundingClientRect();
-      if (rRect.width && rRect.height) {
+      const rRect = rollCanvas ? rollCanvas.getBoundingClientRect() : { width: 0, height: 0 };
+      if (rollCanvas && rRect.width && rRect.height && state.mode !== 'roll' && state.vizMode !== 'log') {
         const dpr = window.devicePixelRatio || 1;
         if (rollCanvas.width !== Math.round(rRect.width * dpr) || rollCanvas.height !== Math.round(rRect.height * dpr)) {
           rollCanvas.width = Math.round(rRect.width * dpr);
@@ -6310,227 +6820,196 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
         ctx.scale(dpr, dpr);
 
         const cs = getComputedStyle($('mirageShell'));
-        const bg = cs.getPropertyValue('--orb-panel').trim();
-        const line = cs.getPropertyValue('--orb-line').trim();
-        const ink = cs.getPropertyValue('--orb-ink').trim();
-        const muted = cs.getPropertyValue('--orb-muted').trim();
-        const accent = cs.getPropertyValue('--orb-accent').trim();
-        const spice = cs.getPropertyValue('--orb-spice').trim();
-        const recRed = cs.getPropertyValue('--orb-rec').trim();
-        const isNight = state.theme === 'night';
-
+        const oledBg = cs.getPropertyValue('--orb-oled').trim() || '#141224';
+        const accent = cs.getPropertyValue('--orb-accent-bright').trim() || '#A5B4FC';
+        const spice = '#C084FC';
+        const sakura = '#F472B6';
+        const recRed = '#FB7185';
+        const leadMeta = LEAD_VOICES[state.leadVoice] || LEAD_VOICES.grand;
+        const leadCol = leadMeta.color || '#A5B4FC';
         const W = rRect.width, H = rRect.height;
-        const kbW = 14;
-        const headH = 14;
-        const gridW = W - kbW;
-        const gridH = H - headH;
-        const minM = 38, maxM = 94;
-        const range = maxM - minM;
+        const isMini = state.mode === 'sound' || H < 36;
 
-        ctx.fillStyle = bg;
+        // Deep OLED glass base + soft ambient corner glow
+        ctx.fillStyle = oledBg;
+        ctx.fillRect(0, 0, W, H);
+        const rad = ctx.createRadialGradient(W * 0.5, H * 1.15, 6, W * 0.5, H * 0.65, W * 0.72);
+        rad.addColorStop(0, `rgba(${leadMeta.rgb || '129, 140, 248'}, 0.24)`);
+        rad.addColorStop(0.55, 'rgba(236, 72, 153, 0.06)');
+        rad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = rad;
         ctx.fillRect(0, 0, W, H);
 
-        for (let m = minM; m <= maxM; m++) {
-          const y = headH + ((maxM - m) / range) * gridH;
-          const kh = Math.max(1.4, gridH / range);
-          const pc = m % 12;
-          const isBlack = [1, 3, 6, 8, 10].includes(pc);
-          const isLit = (activeVisualNotes.get(m) || 0) > nowMs;
-          ctx.fillStyle = isLit ? accent : (isBlack ? muted : bg);
-          ctx.globalAlpha = isLit ? 1 : (isBlack ? 0.5 : 1);
-          ctx.fillRect(0, y, isBlack ? kbW * 0.68 : kbW - 1, kh);
-        }
-        ctx.globalAlpha = 1;
-
-        ctx.strokeStyle = line;
-        ctx.lineWidth = 0.5;
-        for (let m = 48; m <= 84; m += 12) {
-          const y = headH + ((maxM - m) / range) * gridH;
-          ctx.beginPath(); ctx.moveTo(kbW, y); ctx.lineTo(W, y); ctx.stroke();
-        }
-
-        ctx.font = '700 9px ui-monospace, monospace';
-        for (let b = 0; b < NUM_BARS; b++) {
-          const bx = kbW + (b / NUM_BARS) * gridW;
-          const bw = gridW / NUM_BARS;
-          if (state.playing && b === barIdx) {
-            ctx.fillStyle = isNight ? 'rgba(104, 164, 220, 0.10)' : 'rgba(69, 114, 157, 0.08)';
-            ctx.fillRect(bx, headH, bw, gridH);
+        // Live Aurora Spectrum backdrop (from audio.analyser or gentle idle wave)
+        const bins = 36;
+        let maxEnergy = 0;
+        const vals = new Float32Array(bins);
+        if (audio.analyser && audio.freqData) {
+          audio.analyser.getByteFrequencyData(audio.freqData);
+          for (let i = 0; i < bins; i++) {
+            const idx = Math.floor(Math.pow(i / bins, 1.32) * (audio.freqData.length * 0.72));
+            const v = audio.freqData[idx] / 255;
+            vals[i] = v;
+            if (v > maxEnergy) maxEnergy = v;
           }
-          ctx.strokeStyle = line;
-          ctx.lineWidth = b === 4 ? 1.2 : 0.7;
-          ctx.beginPath(); ctx.moveTo(bx, 0); ctx.lineTo(bx, H); ctx.stroke();
-          ctx.fillStyle = (state.playing && b === barIdx) ? accent : muted;
-          ctx.fillText(String(b + 1), bx + 3, 10);
         }
-        ctx.strokeStyle = line;
-        ctx.beginPath(); ctx.moveTo(0, headH); ctx.lineTo(W, headH); ctx.stroke();
-
-        if (state.loopSection === 'A' || state.loopSection === 'B') {
-          const halfW = gridW / 2;
-          const dimX = state.loopSection === 'A' ? (kbW + halfW) : kbW;
-          const actX = state.loopSection === 'A' ? kbW : (kbW + halfW);
-          ctx.fillStyle = bg;
-          ctx.globalAlpha = 0.52;
-          ctx.fillRect(dimX, headH, halfW, gridH);
-          ctx.globalAlpha = 1;
-          ctx.fillStyle = accent;
-          ctx.fillRect(actX, 0, halfW, 2.5);
-        }
-
-        // Color-coded MIDI notes by musical role + live take highlight
-        for (const n of state.notes) {
-          if (n.midi < minM || n.midi > maxM) continue;
-          const x = kbW + (n.tick / TOTAL_TICKS) * gridW;
-          const w = Math.max(2.0, (n.len / TOTAL_TICKS) * gridW);
-          const y = headH + ((maxM - n.midi) / range) * gridH;
-          const h = Math.max(2.2, gridH / range + 0.6);
-          const mutedLayer = isLayerMuted(n.layer);
-          const isCurrent = !mutedLayer && state.playing && n.tick <= state.playTick && state.playTick < n.tick + Math.max(2, n.len);
-          if (n.justRecorded) {
-            ctx.fillStyle = recRed;
-            ctx.globalAlpha = mutedLayer ? 0.16 : (isCurrent ? 1 : 0.92);
-          } else if (isCurrent) {
-            ctx.fillStyle = n.layer === 'flourish' ? spice : (n.layer === 'melody' ? (isNight ? '#FFFFFF' : '#111827') : ink);
-            ctx.globalAlpha = 1;
-          } else if (n.layer === 'bass') {
-            ctx.fillStyle = isNight ? '#5C8FBE' : '#325A82';
-            ctx.globalAlpha = mutedLayer ? 0.11 : (0.40 + n.vel * 0.45);
-          } else if (n.layer === 'flourish') {
-            ctx.fillStyle = spice;
-            ctx.globalAlpha = mutedLayer ? 0.11 : (0.48 + n.vel * 0.48);
-          } else if (n.layer === 'melody') {
-            ctx.fillStyle = ink;
-            ctx.globalAlpha = mutedLayer ? 0.11 : (0.42 + n.vel * 0.52);
-          } else {
-            ctx.fillStyle = accent;
-            ctx.globalAlpha = mutedLayer ? 0.10 : (0.22 + n.vel * 0.34);
-          }
-          ctx.fillRect(x, y, w, h);
-        }
-        ctx.globalAlpha = 1;
-
-        const px = kbW + (state.playTick / TOTAL_TICKS) * gridW;
-        ctx.strokeStyle = (state.recording && state.playing) ? recRed : ink;
-        ctx.lineWidth = (state.recording && state.playing) ? 2.0 : 1.4;
-        ctx.beginPath();
-        ctx.moveTo(px, headH);
-        ctx.lineTo(px, H);
-        ctx.stroke();
-
-        // Count-in overlay or gentle idle guidance
-        if (state.countInBeat > 0) {
-          ctx.fillStyle = isNight ? 'rgba(17, 22, 30, 0.72)' : 'rgba(246, 248, 250, 0.78)';
-          ctx.fillRect(kbW, headH, gridW, gridH);
-          ctx.fillStyle = recRed;
-          ctx.font = '800 34px ui-monospace, monospace';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(String(state.countInBeat), kbW + gridW / 2, headH + gridH / 2 - 4);
-          ctx.fillStyle = muted;
-          ctx.font = '700 9px ui-monospace, monospace';
-          ctx.fillText('GET READY TO PLAY', kbW + gridW / 2, headH + gridH / 2 + 20);
-        } else if (!state.playing && state.notes.length === 0) {
-          ctx.fillStyle = muted;
-          ctx.font = '700 10px ui-monospace, monospace';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText('TAP CHORD PADS OR SPARK MELODY', kbW + gridW / 2, headH + gridH / 2);
-        }
-
-        ctx.restore();
-      }
-
-      if (state.vizMode === 'spec') {
-        const specCanvas = $('specCanvas');
-        const sRect = specCanvas.getBoundingClientRect();
-        if (sRect.width && sRect.height) {
-          const dpr = window.devicePixelRatio || 1;
-          if (specCanvas.width !== Math.round(sRect.width * dpr) || specCanvas.height !== Math.round(sRect.height * dpr)) {
-            specCanvas.width = Math.round(sRect.width * dpr);
-            specCanvas.height = Math.round(sRect.height * dpr);
-          }
-          const ctx = specCanvas.getContext('2d');
-          ctx.save();
-          ctx.scale(dpr, dpr);
-          const W = sRect.width, H = sRect.height;
-          const isNight = state.theme === 'night';
-
-          const bins = 40;
-          const slice = new Uint8Array(bins);
-          let maxBin = 0;
-          if (audio.analyser && audio.freqData) {
-            audio.analyser.getByteFrequencyData(audio.freqData);
-            for (let i = 0; i < bins; i++) {
-              const idx = Math.floor(Math.pow(i / bins, 1.35) * (audio.freqData.length * 0.78));
-              const v = audio.freqData[idx];
-              slice[i] = v;
-              if (v > maxBin) maxBin = v;
-            }
-          }
-          specHistory.push(slice);
-          const maxCols = Math.max(24, Math.floor(W / 2.5));
-          if (specHistory.length > maxCols) specHistory.shift();
-
-          ctx.fillStyle = isNight ? '#161E2A' : '#EEF3F9';
-          ctx.fillRect(0, 0, W, H);
-
-          // Crisp subtle studio frequency grid so the panel is always alive
-          ctx.strokeStyle = isNight ? 'rgba(104, 164, 220, 0.10)' : 'rgba(69, 114, 157, 0.11)';
-          ctx.lineWidth = 0.7;
-          [0.25, 0.5, 0.75].forEach(frac => {
-            const gy = Math.round(H * frac) + 0.5;
-            ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
-          });
-
-          const colW = W / maxCols;
-          const rowH = H / bins;
-          let drewAny = false;
-          for (let c = 0; c < specHistory.length; c++) {
-            const col = specHistory[c];
-            const x = c * colW;
-            for (let b = 0; b < bins; b++) {
-              const v = col[b] / 255;
-              if (v < 0.04) continue;
-              drewAny = true;
-              const y = H - (b + 1) * rowH;
-              ctx.fillStyle = isNight
-                ? `rgba(118, 178, 238, ${0.15 + v * 0.85})`
-                : `rgba(69, 114, 157, ${0.12 + v * 0.85})`;
-              ctx.fillRect(x, y, colW + 0.5, rowH + 0.5);
-            }
-          }
-
-          if (!state.playing && !drewAny && maxBin <= 6) {
-            // Breathing harmonic horizon wave when idle
-            ctx.strokeStyle = isNight ? 'rgba(104, 164, 220, 0.42)' : 'rgba(69, 114, 157, 0.36)';
-            ctx.lineWidth = 1.3;
+        const barW = W / bins;
+        if (maxEnergy > 0.03) {
+          const specGrad = ctx.createLinearGradient(0, H, 0, 0);
+          specGrad.addColorStop(0, `rgba(${leadMeta.rgb || '129, 140, 248'}, 0.42)`);
+          specGrad.addColorStop(0.55, 'rgba(244, 114, 182, 0.24)');
+          specGrad.addColorStop(1, 'rgba(165, 180, 252, 0.06)');
+          ctx.fillStyle = specGrad;
+          for (let i = 0; i < bins; i++) {
+            const bh = Math.max(1.5, vals[i] * H * (isMini ? 0.92 : 0.78));
             ctx.beginPath();
-            for (let x = 0; x <= W; x += 3) {
-              const t = nowMs * 0.0022;
-              const amp = 4.5 + Math.sin(t * 0.7) * 1.8;
-              const wy = H * 0.62 + Math.sin(x * 0.065 + t) * amp * Math.sin((x / W) * Math.PI);
-              if (x === 0) ctx.moveTo(x, wy); else ctx.lineTo(x, wy);
+            ctx.roundRect(i * barW + 1, H - bh, Math.max(2, barW - 2), bh + 2, 2);
+            ctx.fill();
+          }
+        } else {
+          // Soft breathing aurora horizon wave when idle
+          ctx.strokeStyle = `rgba(${leadMeta.rgb || '129, 140, 248'}, 0.46)`;
+          ctx.lineWidth = isMini ? 1.6 : 1.3;
+          ctx.beginPath();
+          const t = nowMs * 0.0022;
+          for (let x = 0; x <= W; x += 3) {
+            const amp = (isMini ? 3.8 : 6.0) + Math.sin(t * 0.8) * 1.6;
+            const env = Math.sin((x / W) * Math.PI);
+            const wy = H * (isMini ? 0.52 : 0.74) + Math.sin(x * 0.045 + t) * amp * env;
+            if (x === 0) ctx.moveTo(x, wy); else ctx.lineTo(x, wy);
+          }
+          ctx.stroke();
+        }
+
+        if (!isMini) {
+          const kbW = 12;
+          const headH = 14;
+          const gridW = W - kbW;
+          const gridH = H - headH;
+          const minM = 38, maxM = 94;
+          const range = maxM - minM;
+
+          // Mini illuminated piano key rail on far left
+          for (let m = minM; m <= maxM; m++) {
+            const y = headH + ((maxM - m) / range) * gridH;
+            const kh = Math.max(1.1, gridH / range);
+            const pc = m % 12;
+            const isBlack = [1, 3, 6, 8, 10].includes(pc);
+            const isLit = (activeVisualNotes.get(m) || 0) > nowMs;
+            ctx.fillStyle = isLit ? sakura : (isBlack ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.34)');
+            ctx.fillRect(0, y, isBlack ? kbW * 0.65 : kbW - 1, kh);
+          }
+
+          // Crisp dedicated bar-number ruler (zero overlap with Roll pill in header!)
+          ctx.font = '700 9.5px "JetBrains Mono", ui-monospace, monospace';
+          ctx.textBaseline = 'middle';
+          for (let b = 0; b < NUM_BARS; b++) {
+            const bx = kbW + (b / NUM_BARS) * gridW;
+            const bw = gridW / NUM_BARS;
+            if (state.playing && b === barIdx) {
+              ctx.fillStyle = 'rgba(129, 140, 248, 0.14)';
+              ctx.fillRect(bx, headH, bw, gridH);
             }
-            ctx.stroke();
-            ctx.fillStyle = isNight ? 'rgba(142, 157, 176, 0.82)' : 'rgba(92, 107, 125, 0.82)';
-            ctx.font = '700 8.5px ui-monospace, monospace';
+            ctx.strokeStyle = b === 4 ? 'rgba(200, 208, 255, 0.28)' : 'rgba(168, 178, 255, 0.10)';
+            ctx.lineWidth = b === 4 ? 1.1 : 0.7;
+            ctx.beginPath(); ctx.moveTo(bx, 0); ctx.lineTo(bx, H); ctx.stroke();
+            ctx.fillStyle = (state.playing && b === barIdx) ? '#FFFFFF' : 'rgba(198, 206, 242, 0.62)';
+            ctx.fillText(String(b + 1), bx + 4, headH / 2 + 0.5);
+          }
+          ctx.strokeStyle = 'rgba(168, 178, 255, 0.14)';
+          ctx.beginPath(); ctx.moveTo(0, headH); ctx.lineTo(W, headH); ctx.stroke();
+
+          if (state.loopSection === 'A' || state.loopSection === 'B') {
+            const halfW = gridW / 2;
+            const dimX = state.loopSection === 'A' ? (kbW + halfW) : kbW;
+            const actX = state.loopSection === 'A' ? kbW : (kbW + halfW);
+            ctx.fillStyle = 'rgba(8, 7, 17, 0.50)';
+            ctx.fillRect(dimX, headH, halfW, gridH);
+            ctx.fillStyle = accent;
+            ctx.fillRect(actX, 0, halfW, 2);
+          }
+
+          // Glowing rounded note capsules
+          for (const n of state.notes) {
+            if (n.midi < minM || n.midi > maxM) continue;
+            const x = kbW + (n.tick / TOTAL_TICKS) * gridW;
+            const w = Math.max(2.6, (n.len / TOTAL_TICKS) * gridW - 0.5);
+            const y = headH + ((maxM - n.midi) / range) * gridH;
+            const h = Math.max(2.2, gridH / range + 0.9);
+            const mutedLayer = isLayerMuted(n.layer);
+            const isCurrent = !mutedLayer && state.playing && n.tick <= state.playTick && state.playTick < n.tick + Math.max(2, n.len);
+            if (n.justRecorded) {
+              ctx.fillStyle = recRed;
+              ctx.globalAlpha = mutedLayer ? 0.18 : (isCurrent ? 1 : 0.92);
+            } else if (isCurrent) {
+              ctx.fillStyle = n.layer === 'flourish' ? sakura : '#FFFFFF';
+              ctx.globalAlpha = 1;
+            } else if (n.layer === 'bass') {
+              ctx.fillStyle = '#38BDF8';
+              ctx.globalAlpha = mutedLayer ? 0.12 : (0.45 + n.vel * 0.42);
+            } else if (n.layer === 'flourish') {
+              ctx.fillStyle = spice;
+              ctx.globalAlpha = mutedLayer ? 0.12 : (0.58 + n.vel * 0.38);
+            } else if (n.layer === 'melody') {
+              ctx.fillStyle = leadCol;
+              ctx.globalAlpha = mutedLayer ? 0.12 : (0.68 + n.vel * 0.30);
+            } else {
+              ctx.fillStyle = '#818CF8';
+              ctx.globalAlpha = mutedLayer ? 0.10 : (0.28 + n.vel * 0.30);
+            }
+            ctx.beginPath();
+            ctx.roundRect(x, y, w, h, 1.5);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+
+          // Luminous playhead beam
+          const px = kbW + (state.playTick / TOTAL_TICKS) * gridW;
+          const beamCol = (state.recording && state.playing) ? recRed : '#FFFFFF';
+          ctx.save();
+          ctx.shadowColor = (state.recording && state.playing) ? recRed : accent;
+          ctx.shadowBlur = 8;
+          ctx.strokeStyle = beamCol;
+          ctx.lineWidth = (state.recording && state.playing) ? 2.0 : 1.5;
+          ctx.beginPath();
+          ctx.moveTo(px, headH);
+          ctx.lineTo(px, H);
+          ctx.stroke();
+          ctx.restore();
+
+          if (state.countInBeat > 0) {
+            ctx.fillStyle = 'rgba(14, 12, 26, 0.78)';
+            ctx.fillRect(kbW, headH, gridW, gridH);
+            ctx.fillStyle = recRed;
+            ctx.font = '800 30px "JetBrains Mono", ui-monospace, monospace';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillText('READY · TAP PLAY', W / 2, H * 0.84);
+            ctx.fillText(String(state.countInBeat), kbW + gridW / 2, headH + gridH / 2 - 4);
+            ctx.fillStyle = 'rgba(235, 238, 255, 0.85)';
+            ctx.font = '700 10px "JetBrains Mono", ui-monospace, monospace';
+            ctx.fillText('GET READY', kbW + gridW / 2, headH + gridH / 2 + 18);
+          } else if (!state.playing && state.notes.length === 0) {
+            ctx.fillStyle = 'rgba(220, 226, 255, 0.72)';
+            ctx.font = '700 10px "Plus Jakarta Sans", ui-sans-serif, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('Tap chord pads or flip to Perform → Spark ✨', kbW + gridW / 2, headH + gridH / 2);
           }
-          ctx.restore();
         }
+        ctx.restore();
       }
 
       const liveGuideChord = getActiveGuideChordId();
       const activeChordLabel = chordDisplayName(liveGuideChord, state.keyRoot);
-      if (state.countInBeat > 0) {
-        $('stageStatus').textContent = `COUNT IN // ${state.countInBeat}`;
-      } else if (state.recording && state.playing) {
-        $('stageStatus').textContent = `REC +${state.takeNotesCount} // ${activeChordLabel}`;
-      } else {
-        $('stageStatus').textContent = `BAR ${barIdx + 1}.${beat} // ${activeChordLabel}`;
+      const statusEl = $('stageStatus');
+      if (statusEl) {
+        if (state.countInBeat > 0) {
+          statusEl.textContent = `COUNT IN · ${state.countInBeat}`;
+        } else if (state.recording && state.playing) {
+          statusEl.textContent = `REC +${state.takeNotesCount} · ${activeChordLabel}`;
+        } else {
+          statusEl.textContent = `BAR ${barIdx + 1}.${beat} · ${activeChordLabel}`;
+        }
       }
 
       if (state.playing && state.playTick !== renderLiveVisuals._lastBarTick) {
@@ -6908,9 +7387,10 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
           + (inView ? ' in-view' : '')
           + (b === playBar ? ' playing' : '')
           + (def.spicy ? ' spicy-bar' : '');
+        const shortChord = chordDisplayName(cid, state.keyRoot).replace('M9', 'Δ').replace('m11', 'm').replace('7#5', '7+');
         cell.innerHTML = `
           <span class="roll-bar-num mono">${b + 1}</span>
-          <span class="roll-bar-chord mono">${chordDisplayName(cid, state.keyRoot).replace('M9', '')}</span>
+          <span class="roll-bar-chord mono">${shortChord}</span>
           <span class="roll-bar-pip${hasRec ? ' has-rec' : (barLead.length ? ' has-lead' : '')}"></span>
         `;
         strip.appendChild(cell);
@@ -6930,25 +7410,25 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
       }
       const foldBtn = $('btnRollFold');
       if (foldBtn) {
-        foldBtn.textContent = state.rollFold === 'chrom' ? '12-KEY' : 'SWEET';
+        foldBtn.textContent = state.rollFold === 'chrom' ? '12-Key' : 'Sweet';
         foldBtn.classList.toggle('active', state.rollFold === 'sweet');
       }
       const octEl = $('rollOctReadout');
       if (octEl) {
         const o = state.ribbonOctOffset || 0;
-        octEl.textContent = `OCT ${o > 0 ? '+' + o : o}`;
+        octEl.textContent = `Oct ${o > 0 ? '+' + o : o}`;
       }
       const duetBtn = $('btnRollDuet');
       if (duetBtn) {
         const dm = state.rollDuetMode || 'off';
         duetBtn.classList.toggle('active', dm !== 'off');
-        duetBtn.textContent = dm === 'sixth' ? 'DUET 6TH' : (dm === 'oct' ? 'DUET OCT' : 'DUET');
+        duetBtn.textContent = dm === 'sixth' ? '♫ 6th' : (dm === 'oct' ? '♫ Oct' : '♫ Duet');
       }
       const loopBtn = $('btnRollLoopBar');
       if (loopBtn) {
         const isLoop = state.rollLoopBar !== null;
         loopBtn.classList.toggle('active', isLoop);
-        loopBtn.textContent = isLoop ? `LOOP ${state.rollSpan}B ✓` : `LOOP ${state.rollSpan}B`;
+        loopBtn.textContent = isLoop ? `↻ ${state.rollSpan}B ✓` : `↻ Loop ${state.rollSpan}B`;
       }
       const followBtn = $('btnRollFollow');
       if (followBtn) followBtn.classList.toggle('active', !!state.rollFollow);
@@ -6958,11 +7438,11 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
         const hasBuf = state.recentLiveBuffer.length > 0;
         const hasLead = state.notes.some(n => n.layer === 'melody' || n.layer === 'flourish' || n.justRecorded);
         if (hasBuf) {
-          qBtn.textContent = '+ KEEP';
+          qBtn.textContent = '+ Keep';
           qBtn.classList.remove('disabled-dim');
           qBtn.classList.add('spice-active');
         } else {
-          qBtn.textContent = 'SNAP';
+          qBtn.textContent = 'Snap';
           qBtn.classList.remove('spice-active');
           qBtn.classList.toggle('disabled-dim', !hasLead);
         }
@@ -7211,24 +7691,64 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
           continue;
         }
 
-        const fillCol = isFlourish ? spice : accent;
-        ctx.fillStyle = fillCol;
-        ctx.globalAlpha = 0.72 + Math.min(0.28, (n.vel || 0.78) * 0.28);
-        ctx.beginPath();
-        ctx.roundRect(x + 1, y, Math.max(10, nw), nh, 6);
-        ctx.fill();
-        ctx.globalAlpha = 1;
+        const activeCid = getChordAtTick(n.tick);
+        const activeDef = CHORD_BY_ID[activeCid] || CHORD_DEFS[0];
+        const cRootPc = (state.keyRoot + activeDef.offset) % 12;
+        const iv = ((n.midi % 12) - cRootPc + 12) % 12;
+        const degreeCol = isFlourish
+          ? (isNight ? '#C084FC' : '#A855F7')
+          : iv === 0
+            ? (isNight ? '#818CF8' : '#6366F1')
+            : (iv === 3 || iv === 4 || iv === 8 || iv === 9)
+              ? (isNight ? '#F472B6' : '#EC4899')
+              : iv === 7
+                ? (isNight ? '#2DD4BF' : '#14B8A6')
+                : (isNight ? '#A78BFA' : '#8B5CF6');
 
-        // Top glass specular shine
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
-        ctx.fillRect(x + 5, y + 2, Math.max(4, nw - 10), 2);
+        if (approx) {
+          ctx.save();
+          ctx.setLineDash([3, 2]);
+          ctx.strokeStyle = degreeCol;
+          ctx.fillStyle = degreeCol;
+          ctx.globalAlpha = 0.22;
+          ctx.beginPath();
+          ctx.roundRect(x + 1, y, Math.max(12, nw), nh, 7);
+          ctx.fill();
+          ctx.globalAlpha = 0.85;
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+          ctx.restore();
+        } else {
+          ctx.fillStyle = degreeCol;
+          ctx.globalAlpha = 0.78 + Math.min(0.22, (n.vel || 0.78) * 0.22);
+          ctx.beginPath();
+          ctx.roundRect(x + 1, y, Math.max(12, nw), nh, 7);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+
+          // Glossy candy-glass top highlight
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.34)';
+          ctx.beginPath();
+          ctx.roundRect(x + 5, y + 2.5, Math.max(4, nw - 10), 2.5, 2);
+          ctx.fill();
+        }
+
+        // Subtle drag-resize grip on right edge of wider capsules
+        if (!approx && nw >= 28 && nh >= 16) {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.56)';
+          const gx = x + nw - 6;
+          const gh = Math.min(14, nh * 0.44);
+          const gy = y + (nh - gh) / 2;
+          ctx.fillRect(gx, gy, 1.5, gh);
+          ctx.fillRect(gx + 3, gy, 1.5, gh);
+        }
 
         // Coral halo on freshly recorded / kept notes so user can spot & tweak takes instantly
         if (n.justRecorded) {
           ctx.strokeStyle = recRed;
-          ctx.lineWidth = 1.6;
+          ctx.lineWidth = 1.8;
           ctx.beginPath();
-          ctx.roundRect(x + 1.5, y + 0.5, Math.max(9, nw - 1), nh - 1, 6);
+          ctx.roundRect(x + 1.5, y + 0.5, Math.max(11, nw - 1), nh - 1, 7);
           ctx.stroke();
         }
 
@@ -7241,13 +7761,15 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
           ctx.stroke();
         }
 
-        // Note name pill inside wider capsules
+        // Note name pill inside wider capsules (10px legibility floor)
         if (nw >= 26 && rowH >= 22) {
-          ctx.fillStyle = '#FFFFFF';
-          ctx.font = '800 9.5px ui-monospace, monospace';
+          ctx.fillStyle = approx ? ink : '#FFFFFF';
+          ctx.font = '700 10px "JetBrains Mono", ui-monospace, monospace';
           ctx.textAlign = 'left';
           ctx.textBaseline = 'middle';
-          ctx.fillText(NOTE_NAMES[((n.midi % 12) + 12) % 12] + (approx ? '·' : ''), x + 6, y + nh / 2 + 0.5);
+          const rowMidi = rows[rIdx] ? rows[rIdx].midi : n.midi;
+          const dirMark = approx ? (n.midi > rowMidi ? '↑' : '↓') : '';
+          ctx.fillText(NOTE_NAMES[((n.midi % 12) + 12) % 12] + dirMark, x + 6, y + nh / 2 + 0.5);
         }
       }
 
@@ -7263,7 +7785,7 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
 
       // Corner badge in top-left gutter
       ctx.fillStyle = muted;
-      ctx.font = '800 8.5px ui-monospace, monospace';
+      ctx.font = '700 9.5px "JetBrains Mono", ui-monospace, monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(state.rollFold === 'chrom' ? 'KEY' : 'SWEET', gutterW / 2, rulerH / 2 + 0.5);
@@ -7291,7 +7813,7 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
         ctx.stroke();
 
         ctx.fillStyle = isPlayingNote ? '#FFFFFF' : (isRoot ? accent : (isSweet ? ink : muted));
-        ctx.font = `${isRoot ? '800' : '700'} ${rowH >= 30 ? 11 : 9.5}px ui-monospace, monospace`;
+        ctx.font = `${isRoot ? '800' : '700'} ${rowH >= 30 ? 11 : 10}px "JetBrains Mono", ui-monospace, monospace`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(row.shortName + (isRoot ? '★' : ''), gutterW / 2, ry + rowH / 2 + 0.5);
@@ -7305,22 +7827,27 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
       ctx.lineTo(W, rulerH + 0.5);
       ctx.stroke();
 
-      // 7. Live Playhead Beam
+      // 7. Live Playhead Beam with Soft Glow
       if (state.playTick >= startTick && state.playTick < startTick + totalTicks) {
         const px = gutterW + ((state.playTick - startTick) / totalTicks) * gridW;
-        ctx.strokeStyle = (state.recording && state.playing) ? recRed : accent;
-        ctx.lineWidth = 2.2;
+        const beamCol = (state.recording && state.playing) ? recRed : accent;
+        ctx.save();
+        ctx.shadowColor = beamCol;
+        ctx.shadowBlur = 10;
+        ctx.strokeStyle = beamCol;
+        ctx.lineWidth = 2.4;
         ctx.beginPath();
         ctx.moveTo(px, 0);
         ctx.lineTo(px, H);
         ctx.stroke();
-        ctx.fillStyle = (state.recording && state.playing) ? recRed : accent;
+        ctx.fillStyle = beamCol;
         ctx.beginPath();
-        ctx.moveTo(px - 5, 0);
-        ctx.lineTo(px + 5, 0);
-        ctx.lineTo(px, 7);
+        ctx.moveTo(px - 5.5, 0);
+        ctx.lineTo(px + 5.5, 0);
+        ctx.lineTo(px, 7.5);
         ctx.closePath();
         ctx.fill();
+        ctx.restore();
       }
 
       ctx.restore();
@@ -7855,10 +8382,15 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
       ];
       map.forEach(([slId, valId, key]) => {
         const pct = Math.round(state.params[key] * 100);
-        $(slId).value = String(pct);
-        $(valId).textContent = `${pct}%`;
+        const slEl = $(slId);
+        if (slEl) {
+          slEl.value = String(pct);
+          if (slEl.style && slEl.style.setProperty) slEl.style.setProperty('--fill-pct', `${pct}%`);
+        }
+        const valEl = $(valId);
+        if (valEl) valEl.textContent = `${pct}%`;
       });
-      $('drumModeBtns').querySelectorAll('button').forEach(b => {
+      $('drumModeBtns')?.querySelectorAll('button').forEach(b => {
         b.classList.toggle('active', b.dataset.drum === state.drumMode);
       });
       const toneBtns = $('tonePresetBtns');
@@ -7874,18 +8406,24 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
         });
       }
       const metBtn = $('btnMetronome');
-      if (metBtn) metBtn.classList.toggle('active', !!state.metronome);
+      if (metBtn) {
+        metBtn.classList.toggle('active', !!state.metronome);
+        metBtn.textContent = state.metronome ? 'Click: On' : 'Click: Off';
+      }
       const modeBtn = $('btnChordLabelMode');
       if (modeBtn) {
         modeBtn.classList.toggle('active', state.chordLabelMode === 'mood');
-        modeBtn.textContent = state.chordLabelMode === 'mood' ? 'MOOD' : 'THEORY';
+        modeBtn.textContent = state.chordLabelMode === 'mood' ? 'Mood' : 'Theory';
       }
       const followBtn = $('btnAutoFollow');
-      if (followBtn) followBtn.classList.toggle('active', !!state.autoFollow);
+      if (followBtn) {
+        followBtn.classList.toggle('active', !!state.autoFollow);
+        followBtn.textContent = state.autoFollow ? 'Auto-Follow' : 'Locked';
+      }
       const latchBtn = $('btnFxLatch');
       if (latchBtn) {
         latchBtn.classList.toggle('active', !!state.fxLatch);
-        latchBtn.textContent = state.fxLatch ? 'LATCH' : 'HOLD';
+        latchBtn.textContent = state.fxLatch ? 'FX: Latch' : 'FX: Hold';
       }
       const harmBtn = $('modHarmony');
       const harmLbl = $('modHarmonyLabel');
@@ -7893,10 +8431,69 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
       if (harmBtn && harmLbl && harmSub) {
         const hm = state.harmonyMode || 'sixth';
         harmBtn.classList.toggle('active', hm !== 'off');
-        harmLbl.textContent = hm === 'sixth' ? 'DUET 6TH' : (hm === 'oct' ? 'DUET OCT' : 'DUET OFF');
-        harmSub.textContent = hm === 'sixth' ? 'tap: 6th/oct' : (hm === 'oct' ? 'bright +12' : 'single note');
+        harmLbl.textContent = hm === 'sixth' ? 'Duet 6th' : (hm === 'oct' ? 'Duet Oct' : 'Duet Off');
+        harmSub.textContent = hm === 'sixth' ? 'tap: 6th / oct' : (hm === 'oct' ? 'bright +12' : 'single note');
       }
       syncVoiceUI();
+    }
+
+    function renderVoiceCartridges() {
+      const chordWrap = $('chordVoiceBtns');
+      if (chordWrap) {
+        chordWrap.querySelectorAll('button').forEach(b => {
+          const v = CHORD_VOICES[b.dataset.cvoice];
+          if (!v) return;
+          if (b.style && b.style.setProperty) b.style.setProperty('--v-col', v.color || '#6366F1');
+          if (!b.querySelector('svg') && v.svg) {
+            b.innerHTML = `${v.svg}<span>${v.label}</span>`;
+          }
+        });
+      }
+      const leadWrap = $('leadVoiceBtns');
+      if (leadWrap) {
+        leadWrap.querySelectorAll('button').forEach(b => {
+          const v = LEAD_VOICES[b.dataset.lvoice];
+          if (!v) return;
+          if (b.style && b.style.setProperty) b.style.setProperty('--v-col', v.color || '#6366F1');
+          if (!b.querySelector('svg') && v.svg) {
+            b.innerHTML = `${v.svg}<span>${v.label}</span>`;
+          }
+        });
+      }
+    }
+
+    function renderQuickKeyGrid() {
+      const grid = $('quickKeyGrid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      NOTE_NAMES.forEach((name, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-tech mono py-2' + (state.keyRoot === idx ? ' active' : '');
+        btn.textContent = name;
+        btn.addEventListener('click', () => {
+          const sel = $('keySelect');
+          if (sel) {
+            sel.value = String(idx);
+            sel.dispatchEvent(new Event('change'));
+          }
+          renderQuickKeyGrid();
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    function setPlayDeck(deck) {
+      state.playDeck = deck === 'perform' ? 'perform' : 'chords';
+      const isPerf = state.playDeck === 'perform';
+      const btnC = $('btnDeckChords');
+      const btnP = $('btnDeckPerform');
+      if (btnC) { btnC.classList.toggle('active', !isPerf); btnC.setAttribute('aria-selected', String(!isPerf)); }
+      if (btnP) { btnP.classList.toggle('active', isPerf); btnP.setAttribute('aria-selected', String(isPerf)); }
+      $('deckChordsPane')?.classList.toggle('hidden-view', isPerf);
+      $('deckChordsTools')?.classList.toggle('hidden-view', isPerf);
+      $('deckPerformPane')?.classList.toggle('hidden-view', !isPerf);
+      $('deckPerformTools')?.classList.toggle('hidden-view', !isPerf);
     }
 
     function syncVoiceUI() {
@@ -7920,11 +8517,17 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
       if (quickPlay) {
         quickPlay.textContent = `♪ ${lv.label}`;
         quickPlay.classList.toggle('active', lv.id !== 'grand');
+        if (quickPlay.style && quickPlay.style.setProperty) quickPlay.style.setProperty('--v-col', lv.color || '#6366F1');
       }
       const quickRoll = $('btnRollLeadVoice');
       if (quickRoll) {
         quickRoll.textContent = `♪ ${lv.label}`;
         quickRoll.classList.toggle('active', lv.id !== 'grand');
+        if (quickRoll.style && quickRoll.style.setProperty) quickRoll.style.setProperty('--v-col', lv.color || '#6366F1');
+      }
+      const shell = $('mirageShell');
+      if (shell && shell.style && shell.style.setProperty && lv.rgb) {
+        shell.style.setProperty('--orb-aura-rgb', lv.rgb);
       }
     }
 
@@ -8019,7 +8622,10 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
         if (viewEl) viewEl.classList.toggle('hidden-view', m !== state.mode);
       });
       const stageGrid = $('stageGrid');
-      if (stageGrid) stageGrid.classList.toggle('hidden-view', state.mode === 'roll');
+      if (stageGrid) {
+        stageGrid.classList.toggle('hidden-view', state.mode === 'roll');
+        stageGrid.classList.toggle('stage-mini', state.mode === 'sound');
+      }
       const frame = $('mirageFrame');
       if (frame) frame.classList.toggle('roll-active', state.mode === 'roll');
 
@@ -8028,7 +8634,7 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
         syncRollControlsUI();
         requestAnimationFrame(() => renderToyRoll());
       } else if (state.mode === 'sound') {
-        renderReelMiniPreview();
+        renderVoiceCartridges();
       }
     }
 
@@ -8158,13 +8764,61 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
         showToast(state.rollFollow ? 'FOLLOW ON: Tracks playback bar-by-bar' : 'FOLLOW OFF: Locked to this bar');
       });
 
-      $('btnHeaderReel').addEventListener('click', toggleReelExport);
+      const switchStudioTab = (tabName) => {
+        ['reel', 'export', 'cloud'].forEach(t => {
+          const cap = t[0].toUpperCase() + t.slice(1);
+          const tabEl = $(`studioTab${cap}`);
+          const paneEl = $(`studioPane${cap}`);
+          if (tabEl) {
+            tabEl.classList.toggle('active', t === tabName);
+            tabEl.setAttribute('aria-selected', String(t === tabName));
+          }
+          if (paneEl) paneEl.classList.toggle('hidden-view', t !== tabName);
+        });
+        if (tabName === 'reel') renderReelMiniPreview();
+      };
+      document.querySelectorAll('[data-studiotab]').forEach(btn => {
+        btn.addEventListener('click', () => switchStudioTab(btn.dataset.studiotab));
+      });
+
+      const openSheet = (id) => { const el = $(id); if (el) el.classList.remove('hidden-view'); };
+      const closeSheet = (id) => { const el = $(id); if (el) el.classList.add('hidden-view'); };
+      ['studioSheetModal', 'tempoKeyModal', 'sessionSheetModal'].forEach(id => {
+        const modal = $(id);
+        if (!modal) return;
+        modal.addEventListener('click', e => { if (e.target === modal) closeSheet(id); });
+      });
+      $('btnCloseStudioSheet')?.addEventListener('click', () => closeSheet('studioSheetModal'));
+      $('btnCloseTempoKey')?.addEventListener('click', () => closeSheet('tempoKeyModal'));
+      $('btnCloseSessionSheet')?.addEventListener('click', () => closeSheet('sessionSheetModal'));
+      $('btnSessionMenu')?.addEventListener('click', () => openSheet('sessionSheetModal'));
+      $('btnTempoKey')?.addEventListener('click', () => {
+        renderQuickKeyGrid();
+        openSheet('tempoKeyModal');
+      });
+      window.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          ['studioSheetModal', 'tempoKeyModal', 'sessionSheetModal'].forEach(closeSheet);
+        }
+      });
+
+      $('btnHeaderReel').addEventListener('click', () => {
+        if (reelState.recording) {
+          toggleReelExport();
+          return;
+        }
+        switchStudioTab('reel');
+        openSheet('studioSheetModal');
+      });
 
       $('themeToggle').addEventListener('click', () => {
         state.theme = state.theme === 'ice' ? 'night' : 'ice';
         $('mirageShell').dataset.theme = state.theme;
-        $('themeToggle').textContent = state.theme.toUpperCase();
-        if (state.mode === 'sound') renderReelMiniPreview();
+        $('themeToggle').innerHTML = state.theme === 'ice' ? '&#9788;' : '&#9790;';
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) metaTheme.setAttribute('content', state.theme === 'ice' ? '#F2EFF8' : '#0D0C17');
+        renderReelMiniPreview();
+        if (state.mode === 'roll') renderToyRoll();
       });
 
       $('packSelect').addEventListener('change', e => loadPack(e.target.value));
@@ -8392,14 +9046,14 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
         showToast(soloing ? 'SOLO Mode ON — preset lead muted, ribbon is yours!' : 'SOLO Mode OFF — preset lead restored');
       });
 
-      $('btnBankA').addEventListener('click', () => {
-        state.barBank = 0;
-        if (state.loopSection === 'B') state.loopSection = null;
-        renderProgressionBar();
-      });
-      $('btnBankB').addEventListener('click', () => {
-        state.barBank = 1;
-        if (state.loopSection === 'A') state.loopSection = null;
+      $('btnDeckChords')?.addEventListener('click', () => setPlayDeck('chords'));
+      $('btnDeckPerform')?.addEventListener('click', () => setPlayDeck('perform'));
+
+      $('btnBankToggle')?.addEventListener('click', () => {
+        state.barBank = state.barBank === 0 ? 1 : 0;
+        if ((state.loopSection === 'B' && state.barBank === 0) || (state.loopSection === 'A' && state.barBank === 1)) {
+          state.loopSection = null;
+        }
         renderProgressionBar();
       });
 
@@ -8452,19 +9106,20 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
         state.harmonyMode = next;
         state.modHarmony = next !== 'off';
         syncSlidersUI();
-        showToast(next === 'sixth' ? 'Duet: Anime 6ths' : (next === 'oct' ? 'Duet: Bright Octaves (+12)' : 'Duet: Single Note'));
+        showToast(next === 'sixth' ? 'Duet: Warm 6ths' : (next === 'oct' ? 'Duet: Bright Octaves (+12)' : 'Duet: Single Note'));
       });
 
       const tapeBtn = $('modTape');
       tapeBtn.addEventListener('pointerdown', e => {
         e.preventDefault();
         audio.init();
-        tapeBtn.setPointerCapture(e.pointerId);
+        try { tapeBtn.setPointerCapture(e.pointerId); } catch {}
         state.modTape = true;
         tapeBtn.classList.add('glitch-live');
+        updateTransportUI();
         audio.syncWorkletState();
       });
-      const endTape = () => { state.modTape = false; tapeBtn.classList.remove('glitch-live'); audio.syncWorkletState(); };
+      const endTape = () => { state.modTape = false; tapeBtn.classList.remove('glitch-live'); updateTransportUI(); audio.syncWorkletState(); };
       tapeBtn.addEventListener('pointerup', endTape);
       tapeBtn.addEventListener('pointercancel', endTape);
 
@@ -8472,12 +9127,13 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
       stutBtn.addEventListener('pointerdown', e => {
         e.preventDefault();
         audio.init();
-        stutBtn.setPointerCapture(e.pointerId);
+        try { stutBtn.setPointerCapture(e.pointerId); } catch {}
         state.modStutter = true;
         stutBtn.classList.add('glitch-live');
+        updateTransportUI();
         audio.syncWorkletState();
       });
-      const endStut = () => { state.modStutter = false; stutBtn.classList.remove('glitch-live'); audio.syncWorkletState(); };
+      const endStut = () => { state.modStutter = false; stutBtn.classList.remove('glitch-live'); updateTransportUI(); audio.syncWorkletState(); };
       stutBtn.addEventListener('pointerup', endStut);
       stutBtn.addEventListener('pointercancel', endStut);
 
@@ -8521,12 +9177,16 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
       });
 
       const bindSlider = (id, valId, key) => {
-        $(id).addEventListener('input', e => {
+        const el = $(id);
+        if (!el) return;
+        el.addEventListener('input', e => {
           const pct = Number(e.target.value);
           state.params[key] = pct / 100;
           state.tonePreset = '';
-          $('tonePresetBtns').querySelectorAll('button').forEach(b => b.classList.remove('active'));
-          $(valId).textContent = `${pct}%`;
+          $('tonePresetBtns')?.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+          if (el.style && el.style.setProperty) el.style.setProperty('--fill-pct', `${pct}%`);
+          const valEl = $(valId);
+          if (valEl) valEl.textContent = `${pct}%`;
           audio.updateParams();
         });
       };
@@ -8659,40 +9319,48 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
         state.fxLatch = !state.fxLatch;
         if (!state.fxLatch) {
           Object.keys(state.activeFx).forEach(k => { state.activeFx[k] = false; });
-          $('fxRack').querySelectorAll('.fx-pad').forEach(p => p.classList.remove('active'));
+          document.querySelectorAll('.fx-pad[data-fx]').forEach(p => p.classList.remove('active'));
           audio.updateParams();
         }
         syncSlidersUI();
+        updateTransportUI();
         showToast(state.fxLatch ? 'FX Latch ON — tap pads to lock FX while playing!' : 'FX Hold Mode — press & hold pads');
       });
 
-      $('fxRack').querySelectorAll('.fx-pad').forEach(pad => {
+      document.querySelectorAll('.fx-pad[data-fx]').forEach(pad => {
         const fx = pad.dataset.fx;
         pad.addEventListener('pointerdown', e => {
           e.preventDefault();
           audio.init();
           if (state.fxLatch) {
             state.activeFx[fx] = !state.activeFx[fx];
-            pad.classList.toggle('active', state.activeFx[fx]);
+            document.querySelectorAll(`.fx-pad[data-fx="${fx}"]`).forEach(p => p.classList.toggle('active', !!state.activeFx[fx]));
+            updateTransportUI();
             audio.updateParams();
             return;
           }
-          pad.setPointerCapture(e.pointerId);
+          try { pad.setPointerCapture(e.pointerId); } catch {}
           state.activeFx[fx] = true;
           pad.classList.add('active');
+          updateTransportUI();
           audio.updateParams();
         });
         const releaseFx = () => {
           if (state.fxLatch) return;
           state.activeFx[fx] = false;
           pad.classList.remove('active');
+          updateTransportUI();
           audio.updateParams();
         };
         pad.addEventListener('pointerup', releaseFx);
         pad.addEventListener('pointercancel', releaseFx);
       });
 
-      $('btnExportReel').addEventListener('click', toggleReelExport);
+      $('btnExportReel').addEventListener('click', () => {
+        const modal = $('studioSheetModal');
+        if (modal) modal.classList.add('hidden-view');
+        toggleReelExport();
+      });
       $('btnStopReelBanner').addEventListener('click', () => {
         stopReelRecording();
         stopPlayback();
@@ -9099,7 +9767,7 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
     function setupMobileTouchGuards() {
       // Suppress synthetic double-tap zoom / text callout on pure pointer-event instrument surfaces
       // without blocking synthetic clicks on standard <button> transport/scene controls.
-      const ptrSurfaces = ['chordDeck', 'flourishRibbon', 'fxRack', 'modTape', 'modStutter', 'toyRollCanvas', 'rollBarStrip'];
+      const ptrSurfaces = ['chordDeck', 'flourishRibbon', 'fxRack', 'deckPerformPane', 'modTape', 'modStutter', 'toyRollCanvas', 'rollBarStrip'];
       ptrSurfaces.forEach(id => {
         const el = $(id);
         if (!el) return;
@@ -9122,7 +9790,7 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
       document.addEventListener('touchstart', e => {
         if (e.touches && e.touches.length > 1 && e.cancelable) {
           const target = e.target;
-          if (target && target.closest && target.closest('button, select, input, textarea, .chord-pad, #flourishRibbon, #toyRollCanvas, #rollBarStrip, .mod-btn, .fx-pad, .prog-slot, .scene-btn')) {
+          if (target && target.closest && target.closest('button, select, input, textarea, .chord-pad, .perform-pad, #flourishRibbon, #toyRollCanvas, #rollBarStrip, .fx-pad, .prog-slot, .scene-btn, .voice-tile')) {
             return;
           }
           e.preventDefault();
@@ -9141,6 +9809,7 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
     setupRibbonEvents();
     initToyRollGestures();
     initControls();
+    renderVoiceCartridges();
     loadPack('mirageSnow');
     if (location.hash && (location.hash.startsWith('#mz=') || location.hash.startsWith('#m='))) {
       decodeLoopShareHash(location.hash).then(shared => {
