@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="description" content="MIRAGE — Expressive mobile cutecore piano instrument & phrase studio with multi-sampled Yamaha C5 concert grand piano, choppy J-pop chords, 32nd-note velocity-ramped flourishes, live MIDI roll, spectrogram, and glitch FX." />
+  <meta name="description" content="MIRAGE — Expressive mobile cutecore piano & multi-tone phrase studio with concert grand, snow felt, crystal tine, dream saw, music box, 8-bit pulse, starlight harp, sugar vox, interactive Toy Piano Roll, and glitch FX." />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#E6E9EE" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2345729D'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%23fff' stroke-width='2.5'/%3E%3C/svg%3E" />
@@ -1168,7 +1168,7 @@
             <option value="blankCanvas">00 + NEW CANVAS</option>
             <option value="mirageSnow" selected>01 MIRAGE SNOW</option>
             <option value="royalRush">02 ROYAL RUSH</option>
-            <option value="glassMarusa">03 GLASS MARUSA</option>
+            <option value="glassPrism">03 GLASS PRISM</option>
             <option value="candyGlitch">04 CANDY GLITCH</option>
           </select>
           <button id="themeToggle" class="btn-tech mono px-2 py-1 text-[11px]" title="Toggle Ice / Night Studio Theme" aria-label="Toggle Theme">ICE</button>
@@ -1306,7 +1306,7 @@
 
         <div class="flex items-center justify-between gap-1 px-0.5">
           <div class="flex items-center gap-1 shrink-0">
-            <span class="mono text-[10px] font-bold tracking-wider text-[var(--orb-muted)] whitespace-nowrap">RIBBON</span>
+            <button id="btnQuickLeadVoice" class="btn-tech py-0.5 px-1.5 text-[10px] mono whitespace-nowrap" title="Cycle lead tone (Grand / Chime / Pixel / Harp / Vox / Bubble)">&#9834; GRAND</button>
             <div class="flex items-center border border-[var(--orb-line)] rounded bg-[var(--orb-panel)] overflow-hidden">
               <button id="btnOctDown" class="px-1.5 py-0.5 text-[10px] font-bold cursor-pointer bg-transparent border-0 text-[var(--orb-ink)]" aria-label="Ribbon Octave Down">-</button>
               <span id="octReadout" class="mono text-[10px] font-bold px-1">OCT 0</span>
@@ -1317,7 +1317,7 @@
           <div class="flex items-center gap-1 min-w-0">
             <button id="btnKeepRun" class="keep-pill hidden-view mono whitespace-nowrap">+ KEEP THAT</button>
             <button id="btnQuantize" class="btn-tech disabled-dim py-0.5 px-1.5 text-[10px] mono whitespace-nowrap" title="Quantize played or recorded notes to 1/16 grid (tap again for 1/8)">QUANT</button>
-            <span id="ribbonReadout" class="mono text-[10px] font-bold text-[var(--orb-accent)] whitespace-nowrap truncate max-w-[68px]">TAP / SWIPE</span>
+            <span id="ribbonReadout" class="mono text-[10px] font-bold text-[var(--orb-accent)] whitespace-nowrap truncate max-w-[66px]">TAP / SWIPE</span>
           </div>
         </div>
         <div id="flourishRibbon" class="ribbon-wrap" aria-label="Expressive Velocity Piano Ribbon">
@@ -1342,6 +1342,7 @@
             <button id="btnRollSpan" class="btn-tech py-1 px-1.5 text-[10px] mono whitespace-nowrap" title="Toggle 1-bar vs 2-bar view">1B</button>
             <button id="btnRollGrid" class="btn-tech py-1 px-1.5 text-[10px] mono whitespace-nowrap" title="Toggle Easy 1/8 vs Pro 1/16 grid">1/8</button>
             <button id="btnRollFold" class="btn-tech active py-1 px-1.5 text-[10px] mono whitespace-nowrap" title="Toggle Chord-Safe Sweet rows vs 12-Key Chromatic">SWEET</button>
+            <button id="btnRollLeadVoice" class="btn-tech py-1 px-1.5 text-[10px] mono whitespace-nowrap" title="Cycle lead tone (Grand / Chime / Pixel / Harp / Vox / Bubble)">&#9834; GRAND</button>
           </div>
           <div class="flex items-center gap-1">
             <button id="btnRollSparkBar" class="btn-tech py-1 px-1.5 text-[10px] mono whitespace-nowrap" title="Sketch a fresh 1-bar cutecore motif here">&#10022; SPARK</button>
@@ -1375,11 +1376,38 @@
       <section id="viewSound" class="flex flex-col gap-2 hidden-view">
         <div class="panel p-2.5 flex flex-col gap-2">
           <div class="flex items-center justify-between gap-2">
-            <span class="mono text-[11px] font-bold tracking-wider text-[var(--orb-muted)]">PIANO CHARACTER</span>
-            <span id="engineStatusLabel" class="mono text-[10px] text-[var(--orb-accent)] whitespace-nowrap">YAMAHA C5 DUAL-VEL</span>
+            <span class="mono text-[11px] font-bold tracking-wider text-[var(--orb-muted)]">INSTRUMENT VOICES</span>
+            <span id="voicePairReadout" class="mono text-[10px] font-bold text-[var(--orb-accent)] whitespace-nowrap">GRAND + GRAND</span>
+          </div>
+          <div class="flex flex-col gap-1">
+            <span class="mono text-[9.5px] font-bold tracking-wider text-[var(--orb-muted)]">CHORDS &amp; BASS</span>
+            <div class="grid grid-cols-4 gap-1" id="chordVoiceBtns">
+              <button data-cvoice="grand" class="btn-tech active py-1 px-1 text-[10px] mono">GRAND</button>
+              <button data-cvoice="felt" class="btn-tech py-1 px-1 text-[10px] mono">FELT</button>
+              <button data-cvoice="glass" class="btn-tech py-1 px-1 text-[10px] mono">GLASS</button>
+              <button data-cvoice="cloud" class="btn-tech py-1 px-1 text-[10px] mono">CLOUD</button>
+            </div>
+          </div>
+          <div class="flex flex-col gap-1">
+            <span class="mono text-[9.5px] font-bold tracking-wider text-[var(--orb-muted)]">LEAD &amp; ROLL</span>
+            <div class="grid grid-cols-3 gap-1" id="leadVoiceBtns">
+              <button data-lvoice="grand" class="btn-tech active py-1 px-1 text-[10px] mono">GRAND</button>
+              <button data-lvoice="chime" class="btn-tech py-1 px-1 text-[10px] mono">CHIME</button>
+              <button data-lvoice="pixel" class="btn-tech py-1 px-1 text-[10px] mono">PIXEL</button>
+              <button data-lvoice="harp" class="btn-tech py-1 px-1 text-[10px] mono">HARP</button>
+              <button data-lvoice="vox" class="btn-tech py-1 px-1 text-[10px] mono">VOX</button>
+              <button data-lvoice="bubble" class="btn-tech py-1 px-1 text-[10px] mono">BUBBLE</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel p-2.5 flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="mono text-[11px] font-bold tracking-wider text-[var(--orb-muted)]">TONE CHARACTER</span>
+            <span id="engineStatusLabel" class="mono text-[10px] text-[var(--orb-accent)] whitespace-nowrap">MIRAGE CONCERT HD</span>
           </div>
           <div class="grid grid-cols-4 gap-1" id="tonePresetBtns">
-            <button data-tone="milkoi" class="btn-tech active py-1 px-1 text-[10px] mono">MILKOI C5</button>
+            <button data-tone="prism" class="btn-tech active py-1 px-1 text-[10px] mono">MIRAGE HD</button>
             <button data-tone="felt" class="btn-tech py-1 px-1 text-[10px] mono">WINTER FELT</button>
             <button data-tone="glass" class="btn-tech py-1 px-1 text-[10px] mono">GLASS BOX</button>
             <button data-tone="vhs" class="btn-tech py-1 px-1 text-[10px] mono">VHS DREAM</button>
@@ -1470,8 +1498,8 @@
           <div class="grid grid-cols-2 gap-1.5" id="blueprintBtns">
             <button data-bp="snow" class="btn-tech active py-1.5 text-[11px]">SNOW CUTECORE</button>
             <button data-bp="royal" class="btn-tech py-1.5 text-[11px]">ROYAL ANIME RUSH</button>
-            <button data-bp="marusa" class="btn-tech py-1.5 text-[11px]">MARUSA CITY-POP</button>
-            <button data-bp="komuro" class="btn-tech py-1.5 text-[11px]">KOMURO EMO LIFT</button>
+            <button data-bp="prism" class="btn-tech py-1.5 text-[11px]">PRISM VELVET</button>
+            <button data-bp="starlight" class="btn-tech py-1.5 text-[11px]">STARLIGHT LIFT</button>
           </div>
         </div>
 
@@ -1551,7 +1579,7 @@
     'use strict';
 
     // =========================================================================
-    // 1. MUSIC THEORY ENGINE (AUTHENTIC JAPANESE / MILKOI TWO-HAND PIANO)
+    // 1. MUSIC THEORY ENGINE (TWO-HAND CUTECORE & J-POP HARMONY)
     // =========================================================================
     const NOTE_NAMES = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
     const MAJOR_SCALE = [0, 2, 4, 5, 7, 9, 11];
@@ -1609,10 +1637,10 @@
     };
 
     const BLUEPRINTS = {
-      snow:   ['IVmaj7', 'ivm7', 'iii7', 'vi9', 'ii9', 'V9', 'bIImaj7', 'Iadd9'],
-      royal:  ['IVmaj7', 'V9', 'iii7', 'vi9', 'sIVm7b5', 'ii9', 'V9', 'Iadd9'],
-      marusa: ['IVmaj7', 'III7', 'vi9', 'I7', 'IVmaj7', 'bVImaj7', 'ii9', 'Iadd9'],
-      komuro: ['vi9', 'IVmaj7', 'V9', 'Iadd9', 'ii9', 'bVImaj7', 'V9', 'Iadd9']
+      snow:      ['IVmaj7', 'ivm7', 'iii7', 'vi9', 'ii9', 'V9', 'bIImaj7', 'Iadd9'],
+      royal:     ['IVmaj7', 'V9', 'iii7', 'vi9', 'sIVm7b5', 'ii9', 'V9', 'Iadd9'],
+      prism:     ['IVmaj7', 'III7', 'vi9', 'I7', 'IVmaj7', 'bVImaj7', 'ii9', 'Iadd9'],
+      starlight: ['vi9', 'IVmaj7', 'V9', 'Iadd9', 'ii9', 'bVImaj7', 'V9', 'Iadd9']
     };
 
     function midiToName(midi) {
@@ -1663,7 +1691,7 @@
       return new Set(def.intervals.map(iv => (rootPc + iv) % 12));
     }
 
-    // Authentic voice-led two-hand J-pop/Milkoi piano voicing with note-by-note motion optimization & slash-bass support
+    // Voice-led two-hand J-pop/cutecore piano voicing with note-by-note motion optimization & slash-bass support
     function voiceTwoHandPiano(chordId, keyRoot, voicingMode = 'chop', velocityY = 0.78, prevVoice = null, opts = {}) {
       const def = CHORD_BY_ID[chordId] || CHORD_DEFS[0];
       const basePc = (keyRoot + def.offset) % 12;
@@ -1894,22 +1922,41 @@
     }
 
     // =========================================================================
-    // 2. APPLICATION STATE & 8-BAR MILKOI MASTERPIECE COMPOSITIONS
+    // 2. APPLICATION STATE, MULTI-TONE CATALOG & 8-BAR CUTECORE COMPOSITIONS
     // =========================================================================
     let nextNoteId = 1;
-    const BLUEPRINT_ORDER = ['snow', 'royal', 'marusa', 'komuro'];
+    const BLUEPRINT_ORDER = ['snow', 'royal', 'prism', 'starlight'];
+
+    const CHORD_VOICES = {
+      grand: { id: 'grand', label: 'GRAND', title: 'Concert Grand', desc: 'Multi-sampled studio grand piano' },
+      felt:  { id: 'felt',  label: 'FELT',  title: 'Snow Felt',     desc: 'Intimate close-mic muted felt piano' },
+      glass: { id: 'glass', label: 'GLASS', title: 'Crystal Tine',  desc: 'Glossy FM glass electric piano' },
+      cloud: { id: 'cloud', label: 'CLOUD', title: 'Dream Saw',     desc: 'Warm detuned chorus saw swell' }
+    };
+    const CHORD_VOICE_ORDER = ['grand', 'felt', 'glass', 'cloud'];
+
+    const LEAD_VOICES = {
+      grand:  { id: 'grand',  label: 'GRAND',  title: 'Concert Grand',   desc: 'Crisp studio grand top register' },
+      chime:  { id: 'chime',  label: 'CHIME',  title: 'Porcelain Chime', desc: 'Shimmering music box & celesta bell' },
+      pixel:  { id: 'pixel',  label: 'PIXEL',  title: '8-Bit Pulse',     desc: 'Warm retro arcade 25% pulse lead' },
+      harp:   { id: 'harp',   label: 'HARP',   title: 'Starlight Harp',  desc: 'Sparkling plucked concert harp' },
+      vox:    { id: 'vox',    label: 'VOX',    title: 'Sugar Vox',       desc: 'Airy pitched formant vowel choir' },
+      bubble: { id: 'bubble', label: 'BUBBLE', title: 'Dewdrop Sine',    desc: 'Liquid sine lead with playful chirp' }
+    };
+    const LEAD_VOICE_ORDER = ['grand', 'chime', 'pixel', 'harp', 'vox', 'bubble'];
+
     const SCENES = {
-      soft:   { id: 'soft',   label: 'SOFT',   desc: 'Glass Ballad Verse', style: 'ballad', drum: 'off',    chop: 0.24, air: 0.62, bell: 0.00, velScale: 0.84, octLift: false },
-      chop:   { id: 'chop',   label: 'CHOP',   desc: 'Milkoi Cutecore',    style: 'milkoi', drum: null,     chop: 0.44, air: 0.54, bell: 0.00, velScale: 1.00, octLift: false },
-      rush:   { id: 'rush',   label: 'RUSH',   desc: 'Anime Chorus Lift',  style: 'stride', drum: 'skip',   chop: 0.56, air: 0.42, bell: 0.00, velScale: 1.06, octLift: true  },
-      glitch: { id: 'glitch', label: 'GLITCH', desc: 'Cutecore Chop Break',style: 'cutecore',drum:'glitch', chop: 0.74, air: 0.44, bell: 0.06, velScale: 1.02, octLift: false }
+      soft:   { id: 'soft',   label: 'SOFT',   desc: 'Glass Ballad Verse', style: 'ballad',   drum: 'off',    chop: 0.24, air: 0.62, bell: 0.00, velScale: 0.84, octLift: false },
+      chop:   { id: 'chop',   label: 'CHOP',   desc: 'Velvet Cutecore',    style: 'velvet',   drum: null,     chop: 0.44, air: 0.54, bell: 0.00, velScale: 1.00, octLift: false },
+      rush:   { id: 'rush',   label: 'RUSH',   desc: 'Chorus Sky Lift',    style: 'stride',   drum: 'skip',   chop: 0.56, air: 0.42, bell: 0.00, velScale: 1.06, octLift: true  },
+      glitch: { id: 'glitch', label: 'GLITCH', desc: 'Cutecore Chop Break',style: 'cutecore', drum: 'glitch', chop: 0.74, air: 0.44, bell: 0.06, velScale: 1.02, octLift: false }
     };
 
     const TONE_PRESETS = {
-      milkoi: { id: 'milkoi', label: 'MILKOI C5',   chop: 0.42, sparkle: 0.70, air: 0.54, dyn: 0.92, bell: 0.00, bass: 0.18 },
-      felt:   { id: 'felt',   label: 'WINTER FELT', chop: 0.22, sparkle: 0.28, air: 0.66, dyn: 0.80, bell: 0.00, bass: 0.28 },
-      glass:  { id: 'glass',  label: 'GLASS BOX',   chop: 0.64, sparkle: 0.92, air: 0.58, dyn: 0.94, bell: 0.30, bass: 0.08 },
-      vhs:    { id: 'vhs',    label: 'VHS DREAM',   chop: 0.38, sparkle: 0.38, air: 0.72, dyn: 0.74, bell: 0.08, bass: 0.34 }
+      prism: { id: 'prism', label: 'MIRAGE HD',   chop: 0.42, sparkle: 0.70, air: 0.54, dyn: 0.92, bell: 0.00, bass: 0.18 },
+      felt:  { id: 'felt',  label: 'WINTER FELT', chop: 0.22, sparkle: 0.28, air: 0.66, dyn: 0.80, bell: 0.00, bass: 0.28 },
+      glass: { id: 'glass', label: 'GLASS BOX',   chop: 0.64, sparkle: 0.92, air: 0.58, dyn: 0.94, bell: 0.30, bass: 0.08 },
+      vhs:   { id: 'vhs',   label: 'VHS DREAM',   chop: 0.38, sparkle: 0.38, air: 0.72, dyn: 0.74, bell: 0.08, bass: 0.34 }
     };
 
     const state = {
@@ -1923,14 +1970,16 @@
       prog: [...BLUEPRINTS.snow],
       blueprintName: 'snow',
       scene: 'chop',
-      grooveStyle: 'milkoi',
-      packGrooveStyle: 'milkoi',
+      grooveStyle: 'velvet',
+      packGrooveStyle: 'velvet',
       packDefaultDrum: 'off',
+      chordVoice: 'grand', // 'grand' | 'felt' | 'glass' | 'cloud'
+      leadVoice: 'grand',  // 'grand' | 'chime' | 'pixel' | 'harp' | 'vox' | 'bubble'
       barBank: 0, // 0 => bars 1-4, 1 => bars 5-8
       loopSection: null, // null => full 8 bars, 'A' => bars 1-4, 'B' => bars 5-8
       spiceBank: 0, // 0 => III7/ivm7, 1 => I7/sIVm7b5, 2 => bVImaj7/bIImaj7
       metronome: false,
-      tonePreset: 'milkoi',
+      tonePreset: 'prism',
       mutedLayers: { backing: false, melody: false, flourish: false },
       selectedBar: 0,
       assignUntil: 0,
@@ -1990,7 +2039,7 @@
     function revoiceSingleBar(barIdx) {
       const b0 = barIdx * TICKS_PER_BAR;
       const b1 = b0 + TICKS_PER_BAR;
-      const style = state.grooveStyle || (SCENES[state.scene] && SCENES[state.scene].style) || 'milkoi';
+      const style = state.grooveStyle || (SCENES[state.scene] && SCENES[state.scene].style) || 'velvet';
       const fresh = generateTwoHandBacking(state.prog, state.keyRoot, style)
         .filter(n => n.tick >= b0 && n.tick < b1);
       state.notes = state.notes.filter(n => {
@@ -2136,7 +2185,7 @@
       const isHomeBar = (bar === NUM_BARS - 1 && cid === 'Iadd9');
 
       if (isHomeBar) {
-        if (style === 'milkoi' || style === 'ballad') {
+        if (style === 'velvet' || style === 'ballad') {
           return { aCid: 'Isus2', aBassOffset: null, bCid: 'Iadd9', bBassOffset: null, resolveHomeA: false, resolveHomeB: true };
         }
         return { aCid: 'Iadd9', aBassOffset: null, bCid: null, bBassOffset: null, resolveHomeA: true, resolveHomeB: false };
@@ -2169,7 +2218,7 @@
         return { aCid: 'v7', aBassOffset: null, bCid: 'I7', bBassOffset: null };
       }
       // 6. Passing diminished tension (ii7 -> ii°7 -> V, IVmaj7 -> IV°7 -> iii7)
-      if (cid === 'ii9' && nextCid === 'V9' && style !== 'milkoi') {
+      if (cid === 'ii9' && nextCid === 'V9' && style !== 'velvet') {
         return { aCid: 'ii9', aBassOffset: null, bCid: 'iidim7', bBassOffset: null };
       }
       if (cid === 'IVmaj7' && nextCid === 'iii7') {
@@ -2197,11 +2246,11 @@
 
     // Generate phrase-aware, continuously voice-led two-hand J-pop piano backing across all 8 bars
     // Connects inner voices across barlines & mid-bar passing chords with syncopated pianist half-pedaling
-    function generateTwoHandBacking(prog, keyRoot, style = 'milkoi') {
+    function generateTwoHandBacking(prog, keyRoot, style = 'velvet') {
       const out = [];
       const plans = [];
       let prevVoice = null;
-      const vMode = (style === 'ballad' || style === 'citypop' || style === 'milkoi') ? 'float' : 'chop';
+      const vMode = (style === 'ballad' || style === 'citypop' || style === 'velvet') ? 'float' : 'chop';
 
       for (let bar = 0; bar < NUM_BARS; bar++) {
         const plan = getBarHarmonyPlan(bar, prog, style);
@@ -2273,7 +2322,7 @@
           ? null
           : approachBass(tailVoice.bass[0], nextVA.bass[0]);
 
-        if (style === 'milkoi') {
+        if (style === 'velvet') {
           if (isHomeResolveBar && vB) {
             // Quantized suspended home bloom: Isus2 on Beat 1 (0) -> grounded IM9 on Beat 3 (16)
             pushBass(0, vA.bass[0], 16, 0.74, 0, true);
@@ -2347,7 +2396,7 @@
             if (walk) pushBass(28, walk, 4, 0.54 * cBoost, 0, true);
           }
         } else if (style === 'citypop') {
-          // Silky Neo-Soul / Marusa locked tightly to skip drums (0, 12, 16, 24, 28)
+          // Silky Prism Velvet groove locked tightly to skip drums (0, 12, 16, 24, 28)
           if (isHomeResolveBar) {
             pushBass(0, vA.bass[0], 16, 0.78, 0, true);
             pushRH(0, vA.upper, 15, 0.54, 5, true);
@@ -2460,37 +2509,40 @@
     function buildPreset(packName) {
       let bpm = 124, keyRoot = 3, prog = [...BLUEPRINTS.snow], drumMode = 'off';
       let params = { chop: 0.40, sparkle: 0.72, air: 0.56, dyn: 0.92, bell: 0.00, bass: 0.20 };
-      let backingStyle = 'milkoi';
+      let backingStyle = 'velvet';
+      let chordVoice = 'grand', leadVoice = 'grand';
 
       if (packName === 'blankCanvas') {
         bpm = 124; keyRoot = 3; // Eb Major truly blank canvas (0 notes — build chords & melody from scratch)
-        prog = [...BLUEPRINTS.snow]; drumMode = 'off'; backingStyle = 'milkoi';
+        prog = [...BLUEPRINTS.snow]; drumMode = 'off'; backingStyle = 'velvet';
         params = { chop: 0.42, sparkle: 0.70, air: 0.54, dyn: 0.90, bell: 0.00, bass: 0.18 };
-        return { bpm, keyRoot, prog, drumMode, params, notes: [], grooveStyle: backingStyle };
+        return { bpm, keyRoot, prog, drumMode, params, notes: [], grooveStyle: backingStyle, chordVoice, leadVoice };
       }
 
       if (packName === 'mirageSnow') {
         bpm = 124; keyRoot = 3; // Eb Major — modal interchange IV->ivmM7, sec-dom chain, bIImaj7 glide -> Isus2->EbM9
-        prog = [...BLUEPRINTS.snow]; drumMode = 'off'; backingStyle = 'milkoi';
+        prog = [...BLUEPRINTS.snow]; drumMode = 'off'; backingStyle = 'velvet';
         params = { chop: 0.40, sparkle: 0.72, air: 0.56, dyn: 0.92, bell: 0.00, bass: 0.20 };
       } else if (packName === 'royalRush') {
         bpm = 138; keyRoot = 5; // F Major — Royal Road + descending bass D->C->B->Bb + passing ii°7 + Vsus4->V13->FM9
         prog = [...BLUEPRINTS.royal]; drumMode = 'skip'; backingStyle = 'stride';
         params = { chop: 0.52, sparkle: 0.76, air: 0.44, dyn: 0.92, bell: 0.00, bass: 0.22 };
-      } else if (packName === 'glassMarusa') {
-        bpm = 120; keyRoot = 8; // Ab Major — Marusa + chromatic parallel Fm9->Em9->Ebm9->Ab7 + bVIΔ7 + bIIΔ7->AbM9
-        prog = [...BLUEPRINTS.marusa]; drumMode = 'skip'; backingStyle = 'citypop';
+      } else if (packName === 'glassPrism') {
+        bpm = 120; keyRoot = 8; // Ab Major — Prism Velvet + chromatic parallel Fm9->Em9->Ebm9->Ab7 + bVIΔ7 + bIIΔ7->AbM9
+        prog = [...BLUEPRINTS.prism]; drumMode = 'skip'; backingStyle = 'citypop';
         params = { chop: 0.36, sparkle: 0.66, air: 0.54, dyn: 0.92, bell: 0.00, bass: 0.26 };
+        chordVoice = 'glass'; leadVoice = 'grand';
       } else {
         // candyGlitch
         bpm = 146; keyRoot = 2; // D Major — sec-dom chain + bVIΔ7->ivm9 4-common-tone dream drop -> bright DM9 home!
         prog = ['IVmaj7', 'V9', 'iii7', 'vi9', 'ii9', 'bVImaj7', 'ivm7', 'Iadd9'];
         drumMode = 'hyper'; backingStyle = 'cutecore';
         params = { chop: 0.68, sparkle: 0.80, air: 0.40, dyn: 0.94, bell: 0.04, bass: 0.22 };
+        chordVoice = 'grand'; leadVoice = 'chime';
       }
 
       const backing = generateTwoHandBacking(prog, keyRoot, backingStyle);
-      return { bpm, keyRoot, prog, drumMode, params, notes: backing, grooveStyle: backingStyle };
+      return { bpm, keyRoot, prog, drumMode, params, notes: backing, grooveStyle: backingStyle, chordVoice, leadVoice };
     }
 
     // Chord-aware A-A'-B-C Japanese cutecore melody composer over state.prog (respects loopSection!)
@@ -2519,7 +2571,7 @@
 
       // 4 authentic Japanese cutecore rhythmic cells
       const cells = [
-        [0, 6, 10, 18, 20, 26, 30], // Milkoi kuikomi syncopation
+        [0, 6, 10, 18, 20, 26, 30], // Velvet kuikomi syncopation
         [0, 4, 6, 12, 16, 20, 24],  // Kawaii air-pocket bounce
         [4, 6, 10, 18, 20, 28],     // City-Pop delayed off-beat
         [0, 6, 12, 16, 22, 28]      // Soaring anime chorus
@@ -2664,7 +2716,7 @@
     }
 
     // =========================================================================
-    // 3. DUAL-VELOCITY YAMAHA C5 GRAND PIANO + STUDIO MASTERING DSP ENGINE
+    // 3. MULTI-TONE CUTECORE SOUND ENGINE + STUDIO MASTERING DSP
     // =========================================================================
     const SAMPLE_MAP = [
       { name: 'A1',  midi: 33, core: false }, { name: 'C2',  midi: 36, core: true  },
@@ -3029,6 +3081,23 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
       fullPrefetchPromise: null,
       coreDecodePromise: null,
       fullDecodePromise: null,
+      pulseWaveCache: new WeakMap(),
+
+      getPulseWave(ctx) {
+        if (!ctx || !ctx.createPeriodicWave) return null;
+        let cached = this.pulseWaveCache.get(ctx);
+        if (cached) return cached;
+        const n = 18;
+        const real = new Float32Array(n + 1);
+        const imag = new Float32Array(n + 1);
+        for (let k = 1; k <= n; k++) {
+          // Band-limited 25% duty cycle arcade pulse wave
+          imag[k] = (2 / (Math.PI * k)) * Math.sin(Math.PI * k * 0.25);
+        }
+        cached = ctx.createPeriodicWave(real, imag, { disableNormalization: false });
+        this.pulseWaveCache.set(ctx, cached);
+        return cached;
+      },
 
       async fetchSamplePair(s) {
         await Promise.all(['soft', 'hard'].map(async layer => {
@@ -3098,7 +3167,7 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
             const badge = document.getElementById('pianoBadge');
             const lbl = document.getElementById('engineStatusLabel');
             if (badge) badge.textContent = 'C5 DUAL';
-            if (lbl) lbl.textContent = 'YAMAHA C5 DUAL-VEL';
+            if (lbl) lbl.textContent = 'MIRAGE CONCERT HD';
           }
           this.decodeRemainingForLive();
         })();
@@ -3306,7 +3375,7 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
         const voiceLevel = baseLevel * vGain;
 
         // Real Sustain Pedal + CHOP SNAP polarity:
-        // Low/mid CHOP SNAP = lush pedaled Yamaha C5 ring until barline lift; high CHOP SNAP or staccato = crisp bounce!
+        // Low/mid CHOP SNAP = lush pedaled studio grand ring until barline lift; high CHOP SNAP or staccato = crisp bounce!
         const openness = Math.max(0, Math.min(1, 1 - state.params.chop));
         const chopSustain = 0.08 + Math.pow(openness, 1.15) * 1.65;
         let holdTime;
@@ -3326,53 +3395,130 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
           holdTime = Math.min(2.0, Math.max(0.14, durSec * 0.95 + chopSustain * 0.78));
           damperRelease = 0.075 + openness * 0.24;
         }
-        const stopTime = now + holdTime + damperRelease + 0.06;
+        const activeVoice = opts.voice || (isMelody ? (state.leadVoice || 'grand') : (state.chordVoice || 'grand'));
+        const freq = 440 * Math.pow(2, (effMidi - 69) / 12);
+        const nBuf = opts.noiseBuf || this.noiseBuf;
 
-        // Wide natural dual-velocity crossfade: <= 0.36 pure warm felt (v7) <-> >= 0.86 sparkling hammer (v13)
-        let softW = 0, hardW = 0;
-        if (vClamped <= 0.36) { softW = 1; hardW = 0; }
-        else if (vClamped >= 0.86) { softW = 0; hardW = 1; }
-        else {
-          const t = (vClamped - 0.36) / (0.86 - 0.36);
-          softW = Math.cos(t * Math.PI * 0.5);
-          hardW = Math.sin(t * Math.PI * 0.5);
+        // Per-voice sustain & tail tuning so chimes, harps, pads, and felt keys breathe naturally
+        if (activeVoice === 'chime') {
+          holdTime = Math.max(holdTime, 0.52);
+          damperRelease = Math.max(damperRelease, 0.24);
+        } else if (activeVoice === 'harp') {
+          holdTime = Math.max(holdTime, 0.44);
+          damperRelease = Math.max(damperRelease, 0.22);
+        } else if (activeVoice === 'cloud') {
+          holdTime = Math.max(holdTime, durSec * 1.05);
+          damperRelease = Math.max(damperRelease, 0.18);
+        } else if (activeVoice === 'vox') {
+          holdTime = Math.max(holdTime, durSec * 1.08 + 0.12);
+          damperRelease = Math.max(damperRelease, 0.22);
         }
-        const softSample = softW > 0.01 ? findNearestSample(effMidi, bank.soft) : null;
-        const hardSample = hardW > 0.01 ? findNearestSample(effMidi, bank.hard) : null;
+        const stopTime = now + holdTime + damperRelease + 0.08;
+
+        const useSampledPiano = (activeVoice === 'grand' || activeVoice === 'felt');
         let playList = [];
-        if (softSample && hardSample) {
-          playList = [{ sample: softSample, weight: softW }, { sample: hardSample, weight: hardW }];
-        } else if (softSample) {
-          playList = [{ sample: softSample, weight: 1.0 }];
-        } else if (hardSample) {
-          playList = [{ sample: hardSample, weight: 1.0 }];
-        } else {
-          const anySoft = findNearestSample(effMidi, bank.soft);
-          const anyHard = findNearestSample(effMidi, bank.hard);
-          if (anyHard) playList = [{ sample: anyHard, weight: 1.0 }];
-          else if (anySoft) playList = [{ sample: anySoft, weight: 1.0 }];
+        if (useSampledPiano) {
+          // Wide natural dual-velocity crossfade (FELT locks to soft felt hammer layer exclusively)
+          let softW = 0, hardW = 0;
+          if (activeVoice === 'felt' || vClamped <= 0.36) { softW = 1; hardW = 0; }
+          else if (vClamped >= 0.86) { softW = 0; hardW = 1; }
+          else {
+            const t = (vClamped - 0.36) / (0.86 - 0.36);
+            softW = Math.cos(t * Math.PI * 0.5);
+            hardW = Math.sin(t * Math.PI * 0.5);
+          }
+          const softSample = softW > 0.01 ? findNearestSample(effMidi, bank.soft) : null;
+          const hardSample = hardW > 0.01 ? findNearestSample(effMidi, bank.hard) : null;
+          if (softSample && hardSample) {
+            playList = [{ sample: softSample, weight: softW }, { sample: hardSample, weight: hardW }];
+          } else if (softSample) {
+            playList = [{ sample: softSample, weight: 1.0 }];
+          } else if (hardSample) {
+            playList = [{ sample: hardSample, weight: 1.0 }];
+          } else {
+            const anySoft = findNearestSample(effMidi, bank.soft);
+            const anyHard = findNearestSample(effMidi, bank.hard);
+            if (anyHard) playList = [{ sample: anyHard, weight: 1.0 }];
+            else if (anySoft) playList = [{ sample: anySoft, weight: 1.0 }];
+          }
         }
 
         const voiceSources = [];
         const dampGain = ctx.createGain();
         dampGain.gain.setValueAtTime(1.0, now);
 
-        // Velocity-sensitive warm-to-crystalline piano hammer LPF
+        // Velocity-sensitive tone filter shaped per instrument voice
         const tone = ctx.createBiquadFilter();
         tone.type = 'lowpass';
-        const peakCut = Math.min(18000, 1450 + Math.pow(vClamped, 1.35) * (8400 + state.params.sparkle * 8200));
-        const sustainCut = Math.max(780, peakCut * (0.44 + vClamped * 0.30));
-        tone.frequency.setValueAtTime(peakCut, now);
-        tone.frequency.exponentialRampToValueAtTime(sustainCut, now + 0.075);
-        tone.Q.value = 0.58;
+        if (activeVoice === 'felt') {
+          const feltPeak = Math.min(4800, 920 + Math.pow(vClamped, 1.2) * (1700 + state.params.sparkle * 1900));
+          const feltSus = Math.max(520, feltPeak * 0.48);
+          tone.frequency.setValueAtTime(feltPeak, now);
+          tone.frequency.exponentialRampToValueAtTime(feltSus, now + 0.09);
+          tone.Q.value = 0.72;
+        } else if (activeVoice === 'cloud') {
+          const swellStart = isBass ? 360 : 620;
+          const swellPeak = isBass ? 1450 : Math.min(9500, 2100 + Math.pow(vClamped, 1.1) * (2400 + state.params.sparkle * 3800));
+          const swellSus = isBass ? 760 : Math.max(1150, swellPeak * 0.56);
+          tone.frequency.setValueAtTime(swellStart, now);
+          tone.frequency.exponentialRampToValueAtTime(swellPeak, now + 0.055);
+          tone.frequency.exponentialRampToValueAtTime(swellSus, now + 0.24);
+          tone.Q.value = isBass ? 1.0 : 2.15;
+        } else if (activeVoice === 'harp') {
+          const harpPeak = Math.min(12000, freq * 8.5 + state.params.sparkle * 4400);
+          const harpSus = Math.max(760, Math.min(4200, freq * 2.1));
+          tone.frequency.setValueAtTime(harpPeak, now);
+          tone.frequency.exponentialRampToValueAtTime(harpSus, now + 0.14);
+          tone.Q.value = 1.45;
+        } else if (activeVoice === 'pixel') {
+          tone.frequency.setValueAtTime(Math.min(11500, 2600 + state.params.sparkle * 5600), now);
+          tone.Q.value = 1.15;
+        } else if (activeVoice === 'glass') {
+          const glPeak = Math.min(14000, 2800 + Math.pow(vClamped, 1.2) * (5400 + state.params.sparkle * 4800));
+          tone.frequency.setValueAtTime(glPeak, now);
+          tone.frequency.exponentialRampToValueAtTime(Math.max(1100, glPeak * 0.45), now + 0.12);
+          tone.Q.value = 0.7;
+        } else {
+          const peakCut = Math.min(18000, 1450 + Math.pow(vClamped, 1.35) * (8400 + state.params.sparkle * 8200));
+          const sustainCut = Math.max(780, peakCut * (0.44 + vClamped * 0.30));
+          tone.frequency.setValueAtTime(peakCut, now);
+          tone.frequency.exponentialRampToValueAtTime(sustainCut, now + 0.075);
+          tone.Q.value = 0.58;
+        }
 
-        // Organic acoustic string decay envelope (no flat-top synth gate shelf!)
+        // Voice-balanced gain & natural decay envelope
+        const voiceScale = activeVoice === 'felt' ? 1.12
+          : activeVoice === 'glass' ? (isBass ? 0.96 : 0.88)
+          : activeVoice === 'cloud' ? (isBass ? 0.62 : 0.42)
+          : activeVoice === 'chime' ? 0.82
+          : activeVoice === 'pixel' ? 0.46
+          : activeVoice === 'harp' ? 0.74
+          : activeVoice === 'vox' ? 1.25
+          : activeVoice === 'bubble' ? 0.92
+          : 1.0;
+        const effVoiceLevel = voiceLevel * voiceScale;
+
         const env = ctx.createGain();
-        const attack = vClamped < 0.42 ? 0.008 : (vClamped < 0.72 ? 0.004 : 0.0018);
-        const decayFloor = isStaccato ? (voiceLevel * 0.72) : (voiceLevel * (isBass ? 0.58 : (isMelody ? 0.52 : 0.44)));
-        const decayTau = isBass ? 1.15 : (isMelody ? 0.78 : 0.52);
+        const attack = activeVoice === 'felt' ? 0.011
+          : activeVoice === 'cloud' ? 0.018
+          : activeVoice === 'vox' ? 0.022
+          : activeVoice === 'harp' ? 0.002
+          : activeVoice === 'chime' ? 0.0018
+          : activeVoice === 'pixel' ? 0.003
+          : activeVoice === 'bubble' ? 0.005
+          : (vClamped < 0.42 ? 0.008 : (vClamped < 0.72 ? 0.004 : 0.0018));
+        const decayFloor = activeVoice === 'chime' ? (effVoiceLevel * 0.14)
+          : activeVoice === 'harp' ? (effVoiceLevel * 0.16)
+          : activeVoice === 'cloud' ? (effVoiceLevel * 0.78)
+          : activeVoice === 'vox' ? (effVoiceLevel * 0.74)
+          : activeVoice === 'pixel' ? (effVoiceLevel * 0.66)
+          : (isStaccato ? (effVoiceLevel * 0.72) : (effVoiceLevel * (isBass ? 0.58 : (isMelody ? 0.52 : 0.44))));
+        const decayTau = activeVoice === 'chime' ? 0.68
+          : activeVoice === 'harp' ? 0.46
+          : activeVoice === 'glass' ? 0.72
+          : (isBass ? 1.15 : (isMelody ? 0.78 : 0.52));
         env.gain.setValueAtTime(0.0001, now);
-        env.gain.linearRampToValueAtTime(voiceLevel, now + attack);
+        env.gain.linearRampToValueAtTime(effVoiceLevel, now + attack);
         env.gain.setTargetAtTime(Math.max(0.0002, decayFloor), now + attack, decayTau);
         env.gain.setTargetAtTime(0.0001, now + holdTime, Math.max(0.015, damperRelease / 3.2));
 
@@ -3381,16 +3527,21 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
         const panner = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
         if (panner) panner.pan.value = panVal;
 
-        // Unified concert room reverb balance — pure acoustic hall without robotic ping-pong delay on lead!
-        const revAmt = isMelody ? 0.48 : (isBass ? 0.22 : 0.38);
+        // Room reverb balance tailored to instrument character
+        const revAmt = activeVoice === 'chime' ? 0.62
+          : activeVoice === 'vox' ? 0.65
+          : activeVoice === 'harp' ? 0.56
+          : activeVoice === 'cloud' ? 0.50
+          : activeVoice === 'glass' ? 0.48
+          : (isMelody ? 0.48 : (isBass ? 0.22 : 0.38));
         const delAmt = (isMelody && state.params.air > 0.64) ? ((state.params.air - 0.64) * 0.28) : 0.0;
         const revNodeSend = ctx.createGain(); revNodeSend.gain.value = revAmt;
 
-        // Subtle deterministic 3-string acoustic unison detune (+-2.2 cents) to eliminate sample machine-gunning
-        const detuneHash = (((effMidi * 29 + Math.round(now * 23)) % 13) - 6) / 6; // -1..+1
+        // Subtle deterministic unison micro-detune (+-2.2 cents)
+        const detuneHash = (((effMidi * 29 + Math.round(now * 23)) % 13) - 6) / 6;
         const microCents = detuneHash * 2.2;
 
-        if (playList.length > 0) {
+        if (useSampledPiano && playList.length > 0) {
           for (const item of playList) {
             const src = ctx.createBufferSource();
             src.buffer = item.sample.buffer;
@@ -3403,15 +3554,286 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
             layerGain.gain.value = item.weight;
             src.connect(layerGain);
             layerGain.connect(tone);
-            // Tiny onset feathering (+0..3ms) on soft notes for velvety felt hammer touch
-            const onsetShift = vClamped < 0.48 ? 0.002 : 0;
+            const onsetShift = (activeVoice === 'felt' || vClamped < 0.48) ? 0.0025 : 0;
             src.start(now, Math.max(0, item.sample.onset + onsetShift));
             src.stop(stopTime);
             voiceSources.push(src);
           }
+          // Subtle soft felt hammer thump puff for Snow Felt voice
+          if (activeVoice === 'felt' && nBuf && !isBass) {
+            const thump = ctx.createBufferSource();
+            thump.buffer = nBuf;
+            const thumpBp = ctx.createBiquadFilter();
+            thumpBp.type = 'bandpass';
+            thumpBp.frequency.value = 260;
+            thumpBp.Q.value = 1.4;
+            const thumpG = ctx.createGain();
+            thumpG.gain.setValueAtTime(0.045, now);
+            thumpG.gain.exponentialRampToValueAtTime(0.0001, now + 0.022);
+            thump.connect(thumpBp); thumpBp.connect(thumpG); thumpG.connect(tone);
+            thump.start(now); thump.stop(now + 0.028);
+            voiceSources.push(thump);
+          }
+        } else if (activeVoice === 'glass') {
+          // Crystal Tine FM Electric Piano (warm tine body + glassy 7x bell attack + stereo shimmer)
+          const carrier = ctx.createOscillator();
+          carrier.type = 'sine';
+          carrier.frequency.setValueAtTime(freq, now);
+          carrier.detune.setValueAtTime(microCents, now);
+
+          const bodyMod = ctx.createOscillator();
+          bodyMod.type = 'sine';
+          bodyMod.frequency.setValueAtTime(freq * 1.0, now);
+          const bodyGain = ctx.createGain();
+          bodyGain.gain.setValueAtTime(freq * (isBass ? 0.48 : 0.72), now);
+          bodyGain.gain.exponentialRampToValueAtTime(Math.max(1, freq * 0.10), now + 0.28);
+          bodyMod.connect(bodyGain); bodyGain.connect(carrier.frequency);
+          bodyMod.start(now); bodyMod.stop(stopTime);
+          voiceSources.push(bodyMod);
+
+          if (!isBass && effMidi >= 50) {
+            const bellMod = ctx.createOscillator();
+            bellMod.type = 'sine';
+            bellMod.frequency.setValueAtTime(Math.min(14000, freq * 7.0), now);
+            const bellGain = ctx.createGain();
+            bellGain.gain.setValueAtTime(freq * (0.85 + vClamped * 1.35), now);
+            bellGain.gain.exponentialRampToValueAtTime(0.01, now + 0.052);
+            bellMod.connect(bellGain); bellGain.connect(carrier.frequency);
+            bellMod.start(now); bellMod.stop(now + 0.08);
+            voiceSources.push(bellMod);
+          }
+
+          carrier.connect(tone);
+          carrier.start(now); carrier.stop(stopTime);
+          voiceSources.push(carrier);
+
+          if (effMidi >= 60) {
+            const shim = ctx.createOscillator();
+            shim.type = 'sine';
+            shim.frequency.setValueAtTime(freq, now);
+            shim.detune.setValueAtTime(4.8, now);
+            const shimG = ctx.createGain();
+            shimG.gain.value = 0.24;
+            shim.connect(shimG); shimG.connect(tone);
+            shim.start(now); shim.stop(stopTime);
+            voiceSources.push(shim);
+          }
+        } else if (activeVoice === 'cloud') {
+          // Dream Saw Swell (warm 3-voice detuned chorus ensemble)
+          const detunes = isBass ? [-4, 4] : [-9.5, 0, 9.5];
+          detunes.forEach((cents, idx) => {
+            const osc = ctx.createOscillator();
+            osc.type = (isBass && idx === 0) ? 'triangle' : 'sawtooth';
+            osc.frequency.setValueAtTime(freq, now);
+            osc.detune.setValueAtTime(cents + microCents * 0.5, now);
+            const g = ctx.createGain();
+            g.gain.value = isBass ? 0.58 : (idx === 1 ? 0.44 : 0.34);
+            osc.connect(g); g.connect(tone);
+            osc.start(now); osc.stop(stopTime);
+            voiceSources.push(osc);
+          });
+        } else if (activeVoice === 'chime') {
+          // Porcelain Music Box / Celesta (crystalline 3.5x FM tine + sparkling octave + pin click)
+          const carrier = ctx.createOscillator();
+          carrier.type = 'sine';
+          carrier.frequency.setValueAtTime(freq, now);
+
+          const mod = ctx.createOscillator();
+          mod.type = 'sine';
+          mod.frequency.setValueAtTime(Math.min(15000, freq * 3.5), now);
+          const modG = ctx.createGain();
+          modG.gain.setValueAtTime(freq * (1.25 + vClamped * 1.4), now);
+          modG.gain.exponentialRampToValueAtTime(0.01, now + 0.04);
+          mod.connect(modG); modG.connect(carrier.frequency);
+          mod.start(now); mod.stop(now + 0.06);
+          voiceSources.push(mod);
+
+          carrier.connect(tone);
+          carrier.start(now); carrier.stop(stopTime);
+          voiceSources.push(carrier);
+
+          if (freq * 2 < 12000) {
+            const hi = ctx.createOscillator();
+            hi.type = 'sine';
+            hi.frequency.setValueAtTime(freq * 2, now);
+            const hiG = ctx.createGain();
+            hiG.gain.setValueAtTime(0.22, now);
+            hiG.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+            hi.connect(hiG); hiG.connect(tone);
+            hi.start(now); hi.stop(now + 0.32);
+            voiceSources.push(hi);
+          }
+
+          if (nBuf) {
+            const pin = ctx.createBufferSource();
+            pin.buffer = nBuf;
+            const pinHp = ctx.createBiquadFilter();
+            pinHp.type = 'highpass';
+            pinHp.frequency.value = 4800;
+            const pinG = ctx.createGain();
+            pinG.gain.setValueAtTime(0.032, now);
+            pinG.gain.exponentialRampToValueAtTime(0.0001, now + 0.01);
+            pin.connect(pinHp); pinHp.connect(pinG); pinG.connect(tone);
+            pin.start(now); pin.stop(now + 0.015);
+            voiceSources.push(pin);
+          }
+        } else if (activeVoice === 'pixel') {
+          // 8-Bit Arcade 25% Pulse Lead + gentle delayed chiptune vibrato
+          const pulseOsc = ctx.createOscillator();
+          const pWave = this.getPulseWave(ctx);
+          if (pWave && pulseOsc.setPeriodicWave) {
+            pulseOsc.setPeriodicWave(pWave);
+          } else {
+            pulseOsc.type = 'square';
+          }
+          pulseOsc.frequency.setValueAtTime(freq, now);
+
+          const bodyOsc = ctx.createOscillator();
+          bodyOsc.type = 'triangle';
+          bodyOsc.frequency.setValueAtTime(freq, now);
+          const bodyG = ctx.createGain();
+          bodyG.gain.value = 0.28;
+
+          const vibLfo = ctx.createOscillator();
+          vibLfo.type = 'sine';
+          vibLfo.frequency.setValueAtTime(5.8, now);
+          const vibG = ctx.createGain();
+          vibG.gain.setValueAtTime(0.0, now);
+          vibG.gain.linearRampToValueAtTime(8.5, now + 0.13);
+          vibLfo.connect(vibG);
+          vibG.connect(pulseOsc.detune);
+          vibLfo.start(now); vibLfo.stop(stopTime);
+          voiceSources.push(vibLfo);
+
+          pulseOsc.connect(tone);
+          bodyOsc.connect(bodyG); bodyG.connect(tone);
+          pulseOsc.start(now); pulseOsc.stop(stopTime);
+          bodyOsc.start(now); bodyOsc.stop(stopTime);
+          voiceSources.push(pulseOsc, bodyOsc);
+        } else if (activeVoice === 'harp') {
+          // Starlight Concert Harp (plucked triangle + filtered saw + shimmering octave harmonic)
+          const tri = ctx.createOscillator();
+          tri.type = 'triangle';
+          tri.frequency.setValueAtTime(freq, now);
+          tri.detune.setValueAtTime(microCents, now);
+          const triG = ctx.createGain(); triG.gain.value = 0.72;
+          tri.connect(triG); triG.connect(tone);
+
+          const saw = ctx.createOscillator();
+          saw.type = 'sawtooth';
+          saw.frequency.setValueAtTime(freq, now);
+          saw.detune.setValueAtTime(-microCents, now);
+          const sawG = ctx.createGain(); sawG.gain.value = 0.34;
+          saw.connect(sawG); sawG.connect(tone);
+
+          tri.start(now); tri.stop(stopTime);
+          saw.start(now); saw.stop(stopTime);
+          voiceSources.push(tri, saw);
+
+          if (freq * 2 < 12000) {
+            const oct = ctx.createOscillator();
+            oct.type = 'sine';
+            oct.frequency.setValueAtTime(freq * 2, now);
+            const octG = ctx.createGain();
+            octG.gain.setValueAtTime(0.24, now);
+            octG.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+            oct.connect(octG); octG.connect(tone);
+            oct.start(now); oct.stop(now + 0.22);
+            voiceSources.push(oct);
+          }
+        } else if (activeVoice === 'vox') {
+          // Sugar Vox (Airy pitched vowel formant choir — parallel F1/F2 vocal resonators + breath)
+          const voxSrc = ctx.createGain();
+          const saw = ctx.createOscillator();
+          saw.type = 'sawtooth';
+          saw.frequency.setValueAtTime(freq, now);
+          const sawG = ctx.createGain(); sawG.gain.value = 0.66;
+          saw.connect(sawG); sawG.connect(voxSrc);
+
+          const tri = ctx.createOscillator();
+          tri.type = 'triangle';
+          tri.frequency.setValueAtTime(freq, now);
+          tri.detune.setValueAtTime(5.5, now);
+          const triG = ctx.createGain(); triG.gain.value = 0.38;
+          tri.connect(triG); triG.connect(voxSrc);
+
+          const vibLfo = ctx.createOscillator();
+          vibLfo.type = 'sine';
+          vibLfo.frequency.setValueAtTime(5.3, now);
+          const vibG = ctx.createGain();
+          vibG.gain.setValueAtTime(0.0, now);
+          vibG.gain.linearRampToValueAtTime(11.0, now + 0.15);
+          vibLfo.connect(vibG);
+          vibG.connect(saw.detune);
+          vibG.connect(tri.detune);
+          vibLfo.start(now); vibLfo.stop(stopTime);
+          voiceSources.push(vibLfo);
+
+          if (nBuf) {
+            const airN = ctx.createBufferSource();
+            airN.buffer = nBuf;
+            const airBp = ctx.createBiquadFilter();
+            airBp.type = 'bandpass';
+            airBp.frequency.value = 2600;
+            airBp.Q.value = 1.6;
+            const airG = ctx.createGain(); airG.gain.value = 0.08;
+            airN.connect(airBp); airBp.connect(airG); airG.connect(voxSrc);
+            airN.start(now); airN.stop(stopTime);
+            voiceSources.push(airN);
+          }
+
+          // Register-adaptive sweet vowel formants ("ah" in mid register -> bright "eh" up high)
+          const highRatio = Math.max(0, Math.min(1, (effMidi - 67) / 17));
+          const f1 = ctx.createBiquadFilter();
+          f1.type = 'bandpass';
+          f1.frequency.value = 740 - highRatio * 180;
+          f1.Q.value = 3.8;
+          const f1G = ctx.createGain(); f1G.gain.value = 1.15;
+
+          const f2 = ctx.createBiquadFilter();
+          f2.type = 'bandpass';
+          f2.frequency.value = 1240 + highRatio * 680;
+          f2.Q.value = 4.6;
+          const f2G = ctx.createGain(); f2G.gain.value = 0.78;
+
+          voxSrc.connect(f1); f1.connect(f1G); f1G.connect(tone);
+          voxSrc.connect(f2); f2.connect(f2G); f2G.connect(tone);
+          saw.start(now); saw.stop(stopTime);
+          tri.start(now); tri.stop(stopTime);
+          voiceSources.push(saw, tri);
+        } else if (activeVoice === 'bubble') {
+          // Dewdrop Sine Lead (liquid sine + cute upward chirp onset + soft sparkle)
+          const osc = ctx.createOscillator();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq * 0.985, now);
+          osc.frequency.exponentialRampToValueAtTime(freq, now + 0.022);
+          const oscG = ctx.createGain(); oscG.gain.value = 0.84;
+          osc.connect(oscG); oscG.connect(tone);
+
+          const tri = ctx.createOscillator();
+          tri.type = 'triangle';
+          tri.frequency.setValueAtTime(freq, now);
+          tri.detune.setValueAtTime(3.2, now);
+          const triG = ctx.createGain(); triG.gain.value = 0.22;
+          tri.connect(triG); triG.connect(tone);
+
+          osc.start(now); osc.stop(stopTime);
+          tri.start(now); tri.stop(stopTime);
+          voiceSources.push(osc, tri);
+
+          if (freq * 2 < 12000) {
+            const drop = ctx.createOscillator();
+            drop.type = 'sine';
+            drop.frequency.setValueAtTime(freq * 2, now);
+            const dropG = ctx.createGain();
+            dropG.gain.setValueAtTime(0.11, now);
+            dropG.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+            drop.connect(dropG); dropG.connect(tone);
+            drop.start(now); drop.stop(now + 0.19);
+            voiceSources.push(drop);
+          }
         } else {
           // Graceful warm fallback before core samples decode
-          const freq = 440 * Math.pow(2, (effMidi - 69) / 12);
           const osc = ctx.createOscillator();
           osc.type = 'triangle';
           osc.frequency.setValueAtTime(freq, now);
@@ -3440,8 +3862,8 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
           revNodeSend.connect(graph.reverbSend);
         }
 
-        // Layer 1: 2-op FM celesta (modRatio = 3.5, fast 28ms mod decay, panned with parent)
-        if (state.params.bell > 0.02 && effMidi >= 72 && isMelody) {
+        // Layer 1: 2-op FM celesta sparkle overlay (skip if lead is already Porcelain Chime)
+        if (state.params.bell > 0.02 && effMidi >= 72 && isMelody && activeVoice !== 'chime') {
           const carrierFreq = 440 * Math.pow(2, (effMidi - 69) / 12) * 2;
           if (carrierFreq < 9500) {
             const carrier = ctx.createOscillator();
@@ -4726,7 +5148,7 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
       pushUndo();
       state.scene = sceneId;
       const activeStyle = sceneId === 'chop'
-        ? (state.packGrooveStyle || 'milkoi')
+        ? (state.packGrooveStyle || 'velvet')
         : (sceneId === 'glitch' ? 'cutecore' : sc.style);
       state.grooveStyle = activeStyle;
       // Preserve melody & flourish layers; dynamically rearrange chord & bass backing
@@ -4757,7 +5179,7 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
       state.prog = [...bp];
       state.notes = state.notes.filter(n => n.layer !== 'chord' && n.layer !== 'bass');
       const sc = SCENES[state.scene] || SCENES.chop;
-      const style = bpName === 'royal' ? 'stride' : bpName === 'marusa' ? 'citypop' : bpName === 'komuro' ? 'arp' : sc.style;
+      const style = bpName === 'royal' ? 'stride' : bpName === 'prism' ? 'citypop' : bpName === 'starlight' ? 'arp' : sc.style;
       state.grooveStyle = style;
       state.packGrooveStyle = style;
       const gen = generateTwoHandBacking(state.prog, state.keyRoot, style);
@@ -5747,7 +6169,7 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
         audio.init();
         try { await audio.ctx.resume(); } catch {}
         if (!audio.samplesLoaded) {
-          showToast('Loading Yamaha C5 samples for 9:16 Reel...');
+          showToast('Loading studio piano samples for 9:16 Reel...');
           await Promise.race([audio.decodeSamplesForLive(), new Promise(r => setTimeout(r, 2500))]);
         }
 
@@ -6223,7 +6645,7 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
 
     async function exportOfflineWav() {
       try {
-        showToast('Rendering Yamaha C5 studio .WAV...');
+        showToast('Rendering MIRAGE studio .WAV...');
         const sr = 44100;
         const baseTd = tickDurationSec();
         const tickTimes = new Array(TOTAL_TICKS);
@@ -6279,7 +6701,7 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
         a.download = `mirage-cutecore-${NOTE_NAMES[state.keyRoot]}-${state.bpm}bpm.wav`;
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 1500);
-        showToast('Downloaded Yamaha C5 studio .WAV');
+        showToast('Downloaded MIRAGE studio .WAV');
       } catch (err) {
         console.error('WAV export failed:', err);
         showToast('WAV export unavailable in this browser');
@@ -6335,12 +6757,14 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
       state.bpm = p.bpm;
       state.keyRoot = p.keyRoot;
       state.prog = [...p.prog];
-      state.blueprintName = packName === 'royalRush' ? 'royal' : packName === 'glassMarusa' ? 'marusa' : 'snow';
+      state.blueprintName = packName === 'royalRush' ? 'royal' : packName === 'glassPrism' ? 'prism' : 'snow';
       state.scene = packName === 'royalRush' ? 'rush' : packName === 'candyGlitch' ? 'glitch' : 'chop';
-      state.grooveStyle = p.grooveStyle || 'milkoi';
-      state.packGrooveStyle = p.grooveStyle || 'milkoi';
+      state.grooveStyle = p.grooveStyle || 'velvet';
+      state.packGrooveStyle = p.grooveStyle || 'velvet';
       state.packDefaultDrum = p.drumMode;
       state.drumMode = p.drumMode;
+      state.chordVoice = p.chordVoice || 'grand';
+      state.leadVoice = p.leadVoice || 'grand';
       state.params = { ...p.params };
       state.notes = p.notes.map(n => ({ id: nextNoteId++, ...n }));
       state.lastChordId = state.prog[0];
@@ -7472,6 +7896,86 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
         harmLbl.textContent = hm === 'sixth' ? 'DUET 6TH' : (hm === 'oct' ? 'DUET OCT' : 'DUET OFF');
         harmSub.textContent = hm === 'sixth' ? 'tap: 6th/oct' : (hm === 'oct' ? 'bright +12' : 'single note');
       }
+      syncVoiceUI();
+    }
+
+    function syncVoiceUI() {
+      const cv = CHORD_VOICES[state.chordVoice] || CHORD_VOICES.grand;
+      const lv = LEAD_VOICES[state.leadVoice] || LEAD_VOICES.grand;
+      const chordBtns = $('chordVoiceBtns');
+      if (chordBtns) {
+        chordBtns.querySelectorAll('button').forEach(b => {
+          b.classList.toggle('active', b.dataset.cvoice === cv.id);
+        });
+      }
+      const leadBtns = $('leadVoiceBtns');
+      if (leadBtns) {
+        leadBtns.querySelectorAll('button').forEach(b => {
+          b.classList.toggle('active', b.dataset.lvoice === lv.id);
+        });
+      }
+      const pairEl = $('voicePairReadout');
+      if (pairEl) pairEl.textContent = `${cv.label} + ${lv.label}`;
+      const quickPlay = $('btnQuickLeadVoice');
+      if (quickPlay) {
+        quickPlay.textContent = `♪ ${lv.label}`;
+        quickPlay.classList.toggle('active', lv.id !== 'grand');
+      }
+      const quickRoll = $('btnRollLeadVoice');
+      if (quickRoll) {
+        quickRoll.textContent = `♪ ${lv.label}`;
+        quickRoll.classList.toggle('active', lv.id !== 'grand');
+      }
+    }
+
+    function setChordVoice(voiceId, audition = true) {
+      const cv = CHORD_VOICES[voiceId];
+      if (!cv) return;
+      state.chordVoice = cv.id;
+      syncVoiceUI();
+      pulseHaptic(6);
+      if (audition && !state.playing) {
+        audio.init();
+        const now = audio.ctx ? audio.ctx.currentTime : 0;
+        const cid = state.prog[state.selectedBar || 0] || 'IVmaj7';
+        const voiced = voiceTwoHandPiano(cid, state.keyRoot, 'float', 0.72);
+        if (audio.ctx) {
+          audio.dampBackingVoices(now);
+          voiced.bass.forEach(m => audio.triggerPiano(m, 0.72, 0.65, now, { layer: 'bass', voice: cv.id }));
+          voiced.upper.forEach((m, idx) => audio.triggerPiano(m, 0.66, 0.62, now + idx * 0.022, { layer: 'chord', voice: cv.id }));
+        }
+      }
+      showToast(`Chords: ${cv.title} — ${cv.desc}`);
+    }
+
+    function setLeadVoice(voiceId, audition = true) {
+      const lv = LEAD_VOICES[voiceId];
+      if (!lv) return;
+      state.leadVoice = lv.id;
+      syncVoiceUI();
+      pulseHaptic(6);
+      if (audition && !state.playing) {
+        audio.init();
+        const now = audio.ctx ? audio.ctx.currentTime : 0;
+        const baseOct = 4 + (state.ribbonOctOffset || 0);
+        const cid = state.prog[state.selectedBar || 0] || 'IVmaj7';
+        const list = getScaleMidiList(state.keyRoot, baseOct, 6, cid);
+        const m1 = list[2] ? list[2].midi : 74;
+        const m2 = list[4] ? list[4].midi : 79;
+        if (audio.ctx) {
+          audio.triggerPiano(m1, 0.76, 0.24, now, { layer: 'melody', voice: lv.id, pedal: true });
+          audio.triggerPiano(m2, 0.84, 0.42, now + 0.095, { layer: 'melody', voice: lv.id, pedal: true });
+          markVisualNote(m1, 180);
+          markVisualNote(m2, 240);
+        }
+      }
+      showToast(`Lead: ${lv.title} — ${lv.desc}`);
+    }
+
+    function cycleLeadVoice() {
+      const idx = LEAD_VOICE_ORDER.indexOf(state.leadVoice || 'grand');
+      const next = LEAD_VOICE_ORDER[(idx + 1) % LEAD_VOICE_ORDER.length];
+      setLeadVoice(next, true);
     }
 
     function applyTonePreset(toneId) {
@@ -7488,7 +7992,7 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
       };
       syncSlidersUI();
       audio.updateParams();
-      showToast(`Piano Tone: ${tp.label}`);
+      showToast(`Tone Character: ${tp.label}`);
     }
 
     function setMode(mode) {
@@ -7990,6 +8494,23 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
         renderFlourishRibbon();
         showToast(state.ribbonCount === 6 ? 'Ribbon: 6-Key Easy Mode (all chord-safe)' : 'Ribbon: 12-Key 2-Octave Pro Sweep');
       });
+
+      const chordVoiceWrap = $('chordVoiceBtns');
+      if (chordVoiceWrap) {
+        chordVoiceWrap.querySelectorAll('button').forEach(btn => {
+          btn.addEventListener('click', () => setChordVoice(btn.dataset.cvoice, true));
+        });
+      }
+      const leadVoiceWrap = $('leadVoiceBtns');
+      if (leadVoiceWrap) {
+        leadVoiceWrap.querySelectorAll('button').forEach(btn => {
+          btn.addEventListener('click', () => setLeadVoice(btn.dataset.lvoice, true));
+        });
+      }
+      const quickLeadBtn = $('btnQuickLeadVoice');
+      if (quickLeadBtn) quickLeadBtn.addEventListener('click', cycleLeadVoice);
+      const rollLeadBtn = $('btnRollLeadVoice');
+      if (rollLeadBtn) rollLeadBtn.addEventListener('click', cycleLeadVoice);
 
       $('blueprintBtns').querySelectorAll('button').forEach(btn => {
         btn.addEventListener('click', () => applyBlueprint(btn.dataset.bp));
@@ -8615,7 +9136,7 @@ registerProcessor('mirage-glitch-processor', MirageGlitchProcessor);
       });
     }
 
-    // Boot & prefetch real Yamaha C5 Grand Piano samples immediately!
+    // Boot & prefetch dual-velocity studio grand piano samples immediately!
     setupMobileTouchGuards();
     setupRibbonEvents();
     initToyRollGestures();
